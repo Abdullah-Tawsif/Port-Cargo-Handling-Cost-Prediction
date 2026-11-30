@@ -36,15 +36,22 @@
 
       <!-- Role tabs: two sign-in options -->
       <div class="role-tabs" role="tablist">
-        <button class="role-tab is-active" data-role="coo" role="tab" aria-selected="true">
+        <button class="role-tab" data-role="coo" role="tab" aria-selected="false">
           Admin / COO
         </button>
-        <button class="role-tab" data-role="officer" role="tab" aria-selected="false">
+        <button class="role-tab is-active" data-role="officer" role="tab" aria-selected="true">
           Officer / Executive
         </button>
       </div>
 
+      {% if error %}
+      <p class="form-message form-message--error" role="alert">{{ error }}</p>
+      {% elif request.query_params.get('registered') %}
+      <p class="form-message form-message--success" role="status">Account created. You can sign in now.</p>
+      {% endif %}
+
       <form class="auth-form" action="/login" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
         <!-- Email -->
         <label class="field">
           <span class="label">Email</span>
@@ -68,8 +75,8 @@
           <span class="label">Role</span>
           <div class="select-wrap">
             <select name="role" id="role-select">
+              <option value="Officer/Executive" selected>Officer / Executive</option>
               <option value="COO">COO</option>
-              <option value="Officer/Executive">Officer / Executive</option>
             </select>
           </div>
         </label>
@@ -80,6 +87,7 @@
           Don't have an account?
           <a href="/register">Register here</a>
         </p>
+        <p class="form-foot"><a href="/">Back to home</a></p>
       </form>
     </section>
   </main>

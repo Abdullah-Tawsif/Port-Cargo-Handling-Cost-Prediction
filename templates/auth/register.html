@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create account — Port Cargo Estimator</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='css/auth/login.css') }}" />
+</head>
+<body>
+  <main class="auth">
+    <section class="glass-card">
+      <div class="card-head">
+        <span class="logo-mark" aria-hidden="true">PC</span>
+        <h1>Create your account</h1>
+        <p>New accounts are registered as Officer / Executive.</p>
+      </div>
+
+      {% if error %}
+      <p class="form-message form-message--error" role="alert">{{ error }}</p>
+      {% endif %}
+
+      <form class="auth-form" action="/register" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <label class="field">
+          <span class="label">Full name</span>
+          <input type="text" name="full_name" maxlength="120" autocomplete="name" required />
+        </label>
+        <label class="field">
+          <span class="label">Email</span>
+          <input type="email" name="email" maxlength="120" autocomplete="email" required />
+        </label>
+        <label class="field">
+          <span class="label">Employee ID</span>
+          <input type="text" name="employee_id" maxlength="60" autocomplete="username" required />
+        </label>
+        <label class="field">
+          <span class="label">Password</span>
+          <input type="password" name="password" minlength="12" autocomplete="new-password" required />
+          <small>Use at least 12 characters.</small>
+        </label>
+        <label class="field">
+          <span class="label">Confirm password</span>
+          <input type="password" name="password_confirmation" minlength="12" autocomplete="new-password" required />
+        </label>
+        <button type="submit" class="btn-signin">Create account</button>
+        <p class="form-foot">Already registered? <a href="/login">Sign in</a></p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
