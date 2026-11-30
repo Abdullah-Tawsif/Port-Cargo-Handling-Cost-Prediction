@@ -1,0 +1,244 @@
+/* =============================================================
+   Port Cargo Handling & Cost Estimation System
+   Landing Page Styles — home/index.css
+   Theme: crisp ocean-blue & white, minimalist maritime
+   ============================================================= */
+
+/* ---------- Design Tokens ---------- */
+:root {
+  --navy: #0a2a43;
+  --navy-soft: #123c5e;
+  --sky: #5fb3e8;
+  --sky-light: #a9d6f0;
+  --sky-pale: #e7f4fb;
+  --teal: #2fb3a8;
+  --white: #ffffff;
+  --ink: #13314a;
+  --muted: #5c7187;
+  --line: rgba(10, 42, 67, 0.12);
+  --shadow: 0 10px 30px rgba(10, 42, 67, 0.12);
+  --shadow-lg: 0 20px 50px rgba(10, 42, 67, 0.18);
+  --radius: 14px;
+  --radius-sm: 10px;
+  --space: 8px;
+  --maxw: 1120px;
+  --font: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* ---------- Reset / Base ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--white);
+  line-height: 1.5;
+}
+a { text-decoration: none; color: inherit; }
+
+/* ---------- Header ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(var(--space) * 2) calc(var(--space) * 3);
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 10px; color: var(--navy); font-weight: 700; }
+.brand-mark { display: grid; place-items: center; color: var(--sky); }
+.brand-name { font-size: 1.05rem; letter-spacing: 0.2px; }
+.site-nav .nav-link {
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--navy);
+  color: var(--white);
+  font-weight: 600;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.site-nav .nav-link:hover { background: var(--navy-soft); transform: translateY(-1px); }
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #d6ecfa 0%, #b3dcf2 55%, #8fcaee 100%);
+  padding: calc(var(--space) * 10) calc(var(--space) * 3) calc(var(--space) * 14);
+  text-align: center;
+}
+
+/* Ocean scene container */
+.ocean-scene {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.sun {
+  position: absolute;
+  top: 8%;
+  right: 12%;
+  filter: drop-shadow(0 0 18px rgba(255, 246, 214, 0.8));
+  animation: bob 6s ease-in-out infinite;
+}
+
+/* Layered waves anchored to the bottom of the hero */
+.waves {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 120px;
+  display: block;
+}
+.wave-back  { bottom: 28px; animation: drift 14s linear infinite; }
+.wave-mid   { bottom: 14px; animation: drift 10s linear infinite reverse; }
+.wave-front { bottom: 0;    animation: drift 7s  linear infinite; }
+
+/* Cargo vessel cruising across the waves */
+.vessel {
+  position: absolute;
+  bottom: 60px;
+  left: -130px;
+  animation: sail 16s linear infinite;
+  filter: drop-shadow(0 6px 8px rgba(10, 42, 67, 0.25));
+}
+
+/* ---------- Animations ---------- */
+@keyframes drift {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); } /* seamless loop on tiled SVG */
+}
+@keyframes sail {
+  from { left: -130px; }
+  to   { left: 100%; }
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+
+/* ---------- Hero Content ---------- */
+.hero-content {
+  position: relative;
+  z-index: 5;
+  max-width: 760px;
+  margin: 0 auto;
+}
+.hero-title {
+  font-size: clamp(1.9rem, 4vw, 3rem);
+  line-height: 1.2;
+  color: var(--navy);
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+.hero-subtitle {
+  margin-top: 14px;
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  color: var(--navy-soft);
+}
+.hero-cta {
+  margin-top: 28px;
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-block;
+  padding: 12px 22px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  cursor: pointer;
+}
+.btn-primary {
+  background: var(--navy);
+  color: var(--white);
+  box-shadow: var(--shadow);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--navy);
+  border: 1px solid rgba(10, 42, 67, 0.18);
+}
+.btn-ghost:hover { background: var(--white); transform: translateY(-2px); }
+
+/* ---------- Roles Section ---------- */
+.roles {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: calc(var(--space) * 8) calc(var(--space) * 3);
+  text-align: center;
+}
+.section-title {
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  color: var(--navy);
+  font-weight: 700;
+}
+.section-lead {
+  margin-top: 8px;
+  color: var(--muted);
+  max-width: 560px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.role-cards {
+  margin-top: 32px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+}
+.role-card {
+  text-align: left;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 28px;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.role-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.role-card--accent { border-top: 4px solid var(--teal); }
+.role-icon {
+  width: 52px; height: 52px;
+  display: grid; place-items: center;
+  border-radius: 12px;
+  background: var(--sky-pale);
+  color: var(--navy);
+  margin-bottom: 16px;
+}
+.role-card h3 { color: var(--navy); font-size: 1.15rem; margin-bottom: 8px; }
+.role-card p  { color: var(--muted); font-size: 0.97rem; }
+.role-link {
+  display: inline-block;
+  margin-top: 16px;
+  color: var(--sky);
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+.role-link:hover { color: var(--navy); }
+
+/* ---------- Footer ---------- */
+.site-footer {
+  text-align: center;
+  padding: calc(var(--space) * 4);
+  color: var(--muted);
+  font-size: 0.9rem;
+  border-top: 1px solid var(--line);
+  background: var(--sky-pale);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 720px) {
+  .role-cards { grid-template-columns: 1fr; }
+  .site-header { padding: 12px 16px; }
+  .hero { padding: 64px 16px 96px; }
+  .roles { padding: 48px 16px; }
+}

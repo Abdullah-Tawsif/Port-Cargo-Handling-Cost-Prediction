@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Port Cargo Handling & Cost Estimation System</title>
+  <!-- FastAPI-friendly static link (works with url_for) -->
+  <link rel="stylesheet" href="{{ url_for('static', path='css/home/index.css') }}" />
+</head>
+<body>
+  <!-- ===== Top Navigation ===== -->
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 14h18M5 14l1.5-6h11L19 14M6 14v3h12v-3" />
+          <path d="M9 8V5h6v3" />
+        </svg>
+      </span>
+      <span class="brand-name">PortCargo Estimator</span>
+    </div>
+    <nav class="site-nav">
+      <a href="/login" class="nav-link">Sign in</a>
+    </nav>
+  </header>
+
+  <!-- ===== Hero ===== -->
+  <section class="hero">
+    <!-- Layered animated ocean + vessel (pure SVG/CSS) -->
+    <div class="ocean-scene" aria-hidden="true">
+      <svg class="sun" viewBox="0 0 100 100" width="90" height="90">
+        <circle cx="50" cy="50" r="26" fill="#fff6d6" opacity="0.9" />
+      </svg>
+
+      <svg class="waves wave-back" viewBox="0 0 1440 120" preserveAspectRatio="none">
+        <path d="M0,60 C240,100 480,20 720,60 C960,100 1200,20 1440,60 L1440,120 L0,120 Z"
+              fill="#a9d6f0" opacity="0.55"/>
+      </svg>
+      <svg class="waves wave-mid" viewBox="0 0 1440 120" preserveAspectRatio="none">
+        <path d="M0,70 C240,30 480,110 720,70 C960,30 1200,110 1440,70 L1440,120 L0,120 Z"
+              fill="#5fb3e8" opacity="0.7"/>
+      </svg>
+      <svg class="waves wave-front" viewBox="0 0 1440 120" preserveAspectRatio="none">
+        <path d="M0,80 C240,120 480,40 720,80 C960,120 1200,40 1440,80 L1440,120 L0,120 Z"
+              fill="#1f6fb2" opacity="0.85"/>
+      </svg>
+
+      <!-- Minimalist cargo vessel cruising across the waves -->
+      <svg class="vessel" viewBox="0 0 160 90" width="120" height="68">
+        <g fill="#0a2a43">
+          <rect x="58" y="20" width="20" height="22" rx="1"/>
+          <rect x="82" y="26" width="14" height="16" rx="1"/>
+          <rect x="44" y="44" width="86" height="18" rx="3"/>
+          <rect x="36" y="50" width="10" height="12" rx="2"/>
+        </g>
+        <g fill="#cfe6f5" stroke="#0a2a43" stroke-width="1">
+          <rect x="61" y="23" width="5" height="5"/>
+          <rect x="68" y="23" width="5" height="5"/>
+          <rect x="86" y="29" width="4" height="4"/>
+          <rect x="92" y="29" width="4" height="4"/>
+        </g>
+        <rect x="66" y="12" width="3" height="10" fill="#0a2a43"/>
+        <rect x="64" y="9" width="7" height="4" fill="#d82231"/>
+      </svg>
+    </div>
+
+    <div class="hero-content">
+      <h1 class="hero-title">Port Cargo Handling &amp; Cost Estimation System</h1>
+      <p class="hero-subtitle">
+        Streamlined operational cost forecasting for port executives and leadership.
+      </p>
+      <div class="hero-cta">
+        <a href="/login" class="btn btn-primary">Sign in to get started</a>
+        <a href="#roles" class="btn btn-ghost">Learn more</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Role Overview Cards ===== -->
+  <section id="roles" class="roles">
+    <h2 class="section-title">Who uses this system?</h2>
+    <p class="section-lead">
+      Two focused roles keep cost estimation flowing from calculation to approval.
+    </p>
+
+    <div class="role-cards">
+      <article class="role-card">
+        <div class="role-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2"/>
+            <path d="M3 9h18M8 14h5"/>
+          </svg>
+        </div>
+        <h3>Operations Officers / Executives</h3>
+        <p>
+          Calculate and estimate cargo vessel handling costs based on cargo type and
+          port operations, then submit estimations for review.
+        </p>
+        <a href="/login" class="role-link">Officer login &rarr;</a>
+      </article>
+
+      <article class="role-card role-card--accent">
+        <div class="role-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l2.5 5 5.5.8-4 3.9 1 5.5L12 15l-5 2.6 1-5.5-4-3.9 5.5-.8z"/>
+          </svg>
+        </div>
+        <h3>Chief Operating Officer (COO)</h3>
+        <p>
+          Review, oversee, and approve operational cost estimations submitted by
+          officers — keeping port budgets transparent and accountable.
+        </p>
+        <a href="/login" class="role-link">COO login &rarr;</a>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== Footer ===== -->
+  <footer class="site-footer">
+    <p>&copy; 2026 PortCargo Estimator — Maritime Logistics Division</p>
+  </footer>
+</body>
+</html>

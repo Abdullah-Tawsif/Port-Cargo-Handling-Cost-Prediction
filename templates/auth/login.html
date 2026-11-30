@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in — Port Cargo Estimator</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='css/auth/login.css') }}" />
+</head>
+<body>
+  <!-- Animated ocean-blue gradient backdrop with subtle waves -->
+  <div class="bg-waves" aria-hidden="true">
+    <svg viewBox="0 0 1440 200" preserveAspectRatio="none">
+      <path class="wave wave-1"
+            d="M0,120 C240,60 480,180 720,120 C960,60 1200,180 1440,120 L1440,200 L0,200 Z"
+            fill="#ffffff" opacity="0.10"/>
+      <path class="wave wave-2"
+            d="M0,140 C240,90 480,190 720,140 C960,90 1200,190 1440,140 L1440,200 L0,200 Z"
+            fill="#ffffff" opacity="0.16"/>
+    </svg>
+  </div>
+
+  <main class="auth">
+    <!-- Glassmorphism card -->
+    <section class="glass-card">
+      <div class="card-head">
+        <span class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 14h18M5 14l1.5-6h11L19 14M6 14v3h12v-3" />
+            <path d="M9 8V5h6v3" />
+          </svg>
+        </span>
+        <h1>Welcome back</h1>
+        <p>Sign in to your PortCargo Estimator account</p>
+      </div>
+
+      <!-- Role tabs: two sign-in options -->
+      <div class="role-tabs" role="tablist">
+        <button class="role-tab is-active" data-role="coo" role="tab" aria-selected="true">
+          Admin / COO
+        </button>
+        <button class="role-tab" data-role="officer" role="tab" aria-selected="false">
+          Officer / Executive
+        </button>
+      </div>
+
+      <form class="auth-form" action="/login" method="post">
+        <!-- Email -->
+        <label class="field">
+          <span class="label">Email</span>
+          <input type="email" name="email" placeholder="you@port.gov" required />
+        </label>
+
+        <!-- Employee ID -->
+        <label class="field">
+          <span class="label">Employee ID</span>
+          <input type="text" name="employee_id" placeholder="EMP-00000" required />
+        </label>
+
+        <!-- Password -->
+        <label class="field">
+          <span class="label">Password</span>
+          <input type="password" name="password" placeholder="••••••••" required />
+        </label>
+
+        <!-- Role selector dropdown -->
+        <label class="field">
+          <span class="label">Role</span>
+          <div class="select-wrap">
+            <select name="role" id="role-select">
+              <option value="COO">COO</option>
+              <option value="Officer/Executive">Officer / Executive</option>
+            </select>
+          </div>
+        </label>
+
+        <button type="submit" class="btn-signin">Sign In</button>
+
+        <p class="form-foot">
+          Don't have an account?
+          <a href="/register">Register here</a>
+        </p>
+      </form>
+    </section>
+  </main>
+
+  <!-- Lightweight script: sync role tabs with the dropdown -->
+  <script>
+    const tabs = document.querySelectorAll('.role-tab');
+    const select = document.getElementById('role-select');
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        tabs.forEach((t) => {
+          t.classList.remove('is-active');
+          t.setAttribute('aria-selected', 'false');
+        });
+        tab.classList.add('is-active');
+        tab.setAttribute('aria-selected', 'true');
+        const value = tab.dataset.role === 'coo' ? 'COO' : 'Officer/Executive';
+        select.value = value;
+      });
+    });
+  </script>
+</body>
+</html>
