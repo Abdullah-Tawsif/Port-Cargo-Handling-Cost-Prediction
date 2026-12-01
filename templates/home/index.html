@@ -3,124 +3,144 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Port Cargo Handling & Cost Estimation System</title>
-  <!-- FastAPI-friendly static link (works with url_for) -->
+  <meta name="theme-color" content="#071e33" />
+  <title>PortCargo — Move trade forward</title>
   <link rel="stylesheet" href="{{ url_for('static', path='css/home/index.css') }}" />
 </head>
 <body>
-  <!-- ===== Top Navigation ===== -->
   <header class="site-header">
-    <div class="brand">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor"
-             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 14h18M5 14l1.5-6h11L19 14M6 14v3h12v-3" />
-          <path d="M9 8V5h6v3" />
-        </svg>
-      </span>
-      <span class="brand-name">PortCargo Estimator</span>
-    </div>
-    <nav class="site-nav">
-      <a href="/login" class="nav-link">Sign in</a>
+    <a class="brand" href="/" aria-label="PortCargo home">
+      <span class="brand-mark" aria-hidden="true">P</span>
+      <span class="brand-name">PORT<span>CARGO</span></span>
+    </a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span></span><span></span><span class="sr-only">Toggle navigation</span>
+    </button>
+    <nav class="site-nav" id="site-nav">
+      <a href="#platform">Platform</a>
+      <a href="#workflow">How it works</a>
+      <a class="nav-login" href="/login">Team sign in <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
 
-  <!-- ===== Hero ===== -->
-  <section class="hero">
-    <!-- Layered animated ocean + vessel (pure SVG/CSS) -->
-    <div class="ocean-scene" aria-hidden="true">
-      <svg class="sun" viewBox="0 0 100 100" width="90" height="90">
-        <circle cx="50" cy="50" r="26" fill="#fff6d6" opacity="0.9" />
-      </svg>
-
-      <svg class="waves wave-back" viewBox="0 0 1440 120" preserveAspectRatio="none">
-        <path d="M0,60 C240,100 480,20 720,60 C960,100 1200,20 1440,60 L1440,120 L0,120 Z"
-              fill="#a9d6f0" opacity="0.55"/>
-      </svg>
-      <svg class="waves wave-mid" viewBox="0 0 1440 120" preserveAspectRatio="none">
-        <path d="M0,70 C240,30 480,110 720,70 C960,30 1200,110 1440,70 L1440,120 L0,120 Z"
-              fill="#5fb3e8" opacity="0.7"/>
-      </svg>
-      <svg class="waves wave-front" viewBox="0 0 1440 120" preserveAspectRatio="none">
-        <path d="M0,80 C240,120 480,40 720,80 C960,120 1200,40 1440,80 L1440,120 L0,120 Z"
-              fill="#1f6fb2" opacity="0.85"/>
-      </svg>
-
-      <!-- Minimalist cargo vessel cruising across the waves -->
-      <svg class="vessel" viewBox="0 0 160 90" width="120" height="68">
-        <g fill="#0a2a43">
-          <rect x="58" y="20" width="20" height="22" rx="1"/>
-          <rect x="82" y="26" width="14" height="16" rx="1"/>
-          <rect x="44" y="44" width="86" height="18" rx="3"/>
-          <rect x="36" y="50" width="10" height="12" rx="2"/>
-        </g>
-        <g fill="#cfe6f5" stroke="#0a2a43" stroke-width="1">
-          <rect x="61" y="23" width="5" height="5"/>
-          <rect x="68" y="23" width="5" height="5"/>
-          <rect x="86" y="29" width="4" height="4"/>
-          <rect x="92" y="29" width="4" height="4"/>
-        </g>
-        <rect x="66" y="12" width="3" height="10" fill="#0a2a43"/>
-        <rect x="64" y="9" width="7" height="4" fill="#d82231"/>
-      </svg>
-    </div>
-
-    <div class="hero-content">
-      <h1 class="hero-title">Port Cargo Handling &amp; Cost Estimation System</h1>
-      <p class="hero-subtitle">
-        Streamlined operational cost forecasting for port executives and leadership.
-      </p>
-      <div class="hero-cta">
-        <a href="/login" class="btn btn-primary">Sign in to get started</a>
-        <a href="#roles" class="btn btn-ghost">Learn more</a>
+  <main>
+    <section class="hero">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="hero-content reveal">
+        <p class="eyebrow"><span class="live-dot"></span> PORT OPERATIONS, IN SYNC</p>
+        <h1>Every move.<br /><span>Made clearer.</span></h1>
+        <p class="hero-subtitle">
+          A sharper view of port handling costs, built for the people who keep cargo moving.
+          One workspace for operations teams and leadership.
+        </p>
+        <div class="hero-cta">
+          <a href="/login" class="btn btn-primary">Enter your workspace <span aria-hidden="true">→</span></a>
+          <a href="#platform" class="text-link">Explore the platform <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="hero-note"><span class="note-rule"></span> Secure access for authorized port teams</div>
       </div>
-    </div>
-  </section>
 
-  <!-- ===== Role Overview Cards ===== -->
-  <section id="roles" class="roles">
-    <h2 class="section-title">Who uses this system?</h2>
-    <p class="section-lead">
-      Two focused roles keep cost estimation flowing from calculation to approval.
-    </p>
-
-    <div class="role-cards">
-      <article class="role-card">
-        <div class="role-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor"
-               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="4" width="18" height="16" rx="2"/>
-            <path d="M3 9h18M8 14h5"/>
-          </svg>
+      <div class="port-visual reveal" aria-label="Illustration of a cargo ship at a port">
+        <div class="visual-orbit orbit-one"></div>
+        <div class="visual-orbit orbit-two"></div>
+        <div class="visual-sun"></div>
+        <div class="visual-crane crane-one"><i></i><b></b><span></span></div>
+        <div class="visual-crane crane-two"><i></i><b></b><span></span></div>
+        <div class="container-stack stack-one"><i></i><i></i><i></i><i></i></div>
+        <div class="container-stack stack-two"><i></i><i></i><i></i></div>
+        <div class="ship">
+          <div class="ship-load"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="ship-bridge"><i></i><i></i><i></i></div>
+          <div class="ship-hull"></div>
         </div>
-        <h3>Operations Officers / Executives</h3>
-        <p>
-          Calculate and estimate cargo vessel handling costs based on cargo type and
-          port operations, then submit estimations for review.
-        </p>
-        <a href="/login" class="role-link">Officer login &rarr;</a>
-      </article>
+        <div class="water water-back"></div><div class="water water-front"></div>
+        <div class="visual-label"><span>01</span> BUILT AROUND THE PORT</div>
+      </div>
+      <div class="hero-index" aria-hidden="true">01 — 03</div>
+    </section>
 
-      <article class="role-card role-card--accent">
-        <div class="role-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor"
-               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2l2.5 5 5.5.8-4 3.9 1 5.5L12 15l-5 2.6 1-5.5-4-3.9 5.5-.8z"/>
-          </svg>
+    <section class="platform section-wrap" id="platform">
+      <div class="section-heading reveal">
+        <p class="eyebrow eyebrow-dark">ONE CONNECTED WORKFLOW</p>
+        <h2>Operations move better<br />when everyone sees the same picture.</h2>
+        <p>From the first estimate to leadership oversight, keep the work connected and the details close at hand.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card reveal">
+          <span class="feature-number">01</span>
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 32 32"><path d="M5 25h22M8 21V8h16v13M12 12h8M12 16h8M12 20h4"/></svg>
+          </div>
+          <h3>Estimate with context</h3>
+          <p>Give officers a focused workspace to prepare port handling estimates and keep operational details together.</p>
+          <span class="feature-arrow" aria-hidden="true">↗</span>
+        </article>
+        <article class="feature-card feature-card--blue reveal">
+          <span class="feature-number">02</span>
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 32 32"><path d="M7 25V12l9-5 9 5v13M4 25h24M12 17h8M12 21h8M14 7V4h4v3"/></svg>
+          </div>
+          <h3>See the operation</h3>
+          <p>Keep team access and account ownership clear with a central view designed for port leadership.</p>
+          <span class="feature-arrow" aria-hidden="true">↗</span>
+        </article>
+        <article class="feature-card reveal">
+          <span class="feature-number">03</span>
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 32 32"><path d="M16 4 25 8v7c0 6-4 10-9 13-5-3-9-7-9-13V8l9-4Z"/><path d="m12 16 3 3 6-7"/></svg>
+          </div>
+          <h3>Access that stays accountable</h3>
+          <p>Authorized access only. Leadership provisions employee accounts directly—there is no public registration.</p>
+          <span class="feature-arrow" aria-hidden="true">↗</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="workflow" id="workflow">
+      <div class="workflow-inner section-wrap">
+        <div class="workflow-copy reveal">
+          <p class="eyebrow">A BETTER WAY TO KEEP THINGS MOVING</p>
+          <h2>Clear roles.<br /><span>Connected work.</span></h2>
+          <p>Every team member gets the right view for their role. Officers focus on day-to-day operations; the COO keeps oversight and team access in one place.</p>
+          <a href="/login" class="btn btn-light">Sign in to continue <span aria-hidden="true">→</span></a>
         </div>
-        <h3>Chief Operating Officer (COO)</h3>
-        <p>
-          Review, oversee, and approve operational cost estimations submitted by
-          officers — keeping port budgets transparent and accountable.
-        </p>
-        <a href="/login" class="role-link">COO login &rarr;</a>
-      </article>
-    </div>
-  </section>
+        <div class="workflow-steps reveal">
+          <div class="workflow-step"><span>01</span><div><h3>Leadership provisions access</h3><p>Employee accounts are created by an authorized admin.</p></div><b>↗</b></div>
+          <div class="workflow-step"><span>02</span><div><h3>Teams sign in securely</h3><p>Use your assigned username, email, employee ID, and password.</p></div><b>↗</b></div>
+          <div class="workflow-step"><span>03</span><div><h3>Operations stay in view</h3><p>Each role lands in its own purpose-built workspace.</p></div><b>↗</b></div>
+        </div>
+      </div>
+    </section>
+  </main>
 
-  <!-- ===== Footer ===== -->
   <footer class="site-footer">
-    <p>&copy; 2026 PortCargo Estimator — Maritime Logistics Division</p>
+    <a class="brand brand-footer" href="/"><span class="brand-mark">P</span><span class="brand-name">PORT<span>CARGO</span></span></a>
+    <p>Port handling, with a clearer view.</p>
+    <span>© 2026 PortCargo Estimator</span>
   </footer>
+  <script>
+    const menuToggle = document.querySelector('.menu-toggle');
+    const siteNav = document.querySelector('.site-nav');
+    menuToggle.addEventListener('click', () => {
+      const expanded = menuToggle.getAttribute('aria-expanded') === 'true';
+      menuToggle.setAttribute('aria-expanded', String(!expanded));
+      siteNav.classList.toggle('is-open', !expanded);
+    });
+    siteNav.addEventListener('click', (event) => {
+      if (event.target.closest('a')) {
+        menuToggle.setAttribute('aria-expanded', 'false');
+        siteNav.classList.remove('is-open');
+      }
+    });
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach((element) => revealObserver.observe(element));
+  </script>
 </body>
 </html>

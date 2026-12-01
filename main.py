@@ -1,34 +1,26 @@
-"""FastAPI application for the Port Cargo Handling Cost Estimation System.
-
-Roles:
-- COO (admin): reviews estimations and manages employee accounts.
-- Officer/Executive: calculates vessel handling cost estimations.
-
-There is no self-registration: employee accounts are created by the COO
-from the admin user-management page and handed to each employee.
-"""
+"""FastAPI application for the Port Cargo Handling Cost Estimation System."""
 
 import base64
 import hashlib
 import hmac
 import logging
 import os
+import re
 import secrets
-from urllib.parse import quote
 
 from fastapi import Depends, FastAPI, Form, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from sqlalchemy import inspect, or_, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from starlette.middleware.sessions import SessionMiddleware
 
-from database import get_db
+from database import Base, SessionLocal, engine, get_db
 from models import User, UserRole
 
 app = FastAPI(title="Port Cargo Handling & Cost Estimation System")
-
 session_secret = os.getenv("SESSION_SECRET")
 if not session_secret:
     session_secret = secrets.token_urlsafe(32)
@@ -47,18 +39,102 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
 PASSWORD_ITERATIONS = 600_000
 
-EMPLOYEE_ID_PREFIX = "EMP-"
+
+@app.on_event("startup")
+def create_database_tables():
+    Base.metadata.create_all(bind=engine)
+    columns = {column["name"] for column in inspect(engine).get_columns("users")}
+    if "username" not in columns:
+        with engine.begin() as connection:
+            connection.execute(text("ALTER TABLE users ADD COLUMN username VARCHAR(80)"))
+            connection.execute(
+                text("CREATE UNIQUE INDEX ix_users_username ON users (username)")
+            )
+    db = SessionLocal()
+    try:
+        for existing_user in db.query(User).filter(User.username.is_(None)).all():
+            candidate = existing_user.employee_id.strip().lower()
+            collision = (
+                db.query(User.id)
+                .filter(User.username == candidate, User.id != existing_user.id)
+                .first()
+            )
+            existing_user.username = (
+                candidate if candidate and collision is None else f"staff-{existing_user.id}"
+            )
+        db.commit()
+    finally:
+        db.close()
+    _provision_coo_account()
 
 
-def _next_employee_id(db: Session) -> str:
-    """Generate the next sequential employee ID, e.g. EMP-00007."""
-    numbers = []
-    for (employee_id,) in db.query(User.employee_id).all():
-        digits = "".join(ch for ch in employee_id if ch.isdigit())
-        if digits:
-            numbers.append(int(digits))
-    next_number = max(numbers, default=1) + 1
-    return f"{EMPLOYEE_ID_PREFIX}{next_number:05d}"
+def _provision_coo_account():
+    username = os.getenv("COO_USERNAME", "").strip().lower()
+    email = os.getenv("COO_EMAIL", "").strip().lower()
+    employee_id = os.getenv("COO_EMPLOYEE_ID", "").strip()
+    password = os.getenv("COO_PASSWORD", "")
+    full_name = os.getenv("COO_FULL_NAME", "Port Operations Admin").strip()
+    if not all((username, email, employee_id, password)):
+        logging.warning(
+            "COO account is not provisioned. Configure COO_USERNAME, COO_EMAIL, "
+            "COO_EMPLOYEE_ID, and COO_PASSWORD in the backend environment."
+        )
+        return
+    if (
+        not re.fullmatch(r"[a-z0-9._-]{3,80}", username)
+        or len(email) > 120
+        or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email)
+        or len(employee_id) > 60
+        or len(full_name) > 120
+        or len(password) < 12
+        or len(password) > 1024
+    ):
+        logging.error(
+            "COO account is not provisioned. Check that the configured username, "
+            "email, employee ID, and password meet the account requirements."
+        )
+        return
+
+    try:
+        with SessionLocal() as db:
+            existing = (
+                db.query(User)
+                .filter(
+                    or_(
+                        User.username == username,
+                        User.email == email,
+                        User.employee_id == employee_id,
+                    )
+                )
+                .first()
+            )
+            if existing is None:
+                db.add(
+                    User(
+                        full_name=full_name or "Port Operations Admin",
+                        username=username,
+                        email=email,
+                        employee_id=employee_id,
+                        hashed_password=_hash_password(password),
+                        role=UserRole.COO,
+                    )
+                )
+                db.commit()
+            elif (
+                existing.role == UserRole.COO
+                and existing.email == email
+                and existing.employee_id == employee_id
+            ):
+                if existing.username != username:
+                    existing.username = username
+                    db.commit()
+            else:
+                logging.error(
+                    "COO account provisioning was skipped because configured identity "
+                    "details conflict with an existing account."
+                )
+    except IntegrityError:
+        logging.exception("COO account provisioning failed due to a database conflict.")
 
 
 def _csrf_token(request: Request) -> str:
@@ -95,36 +171,18 @@ def _password_matches(password: str, stored_hash: str) -> bool:
     return hmac.compare_digest(actual_digest, expected_digest)
 
 
-def _current_user(request: Request, db: Session) -> User | None:
-    user_id = request.session.get("user_id")
-    if user_id is None:
-        return None
-    user = db.get(User, user_id)
-    if user is None or not user.is_active:
-        return None
-    return user
-
-
 @app.get("/", response_class=HTMLResponse)
-async def home(request: Request, db: Session = Depends(get_db)):
-    """Public landing page describing the system and its two roles."""
-    return templates.TemplateResponse(
-        request,
-        "home/index.html",
-        {"user": _current_user(request, db)},
-    )
+async def home(request: Request):
+    """Landing page describing the system and its two user roles."""
+    return templates.TemplateResponse(request, "home/index.html")
 
 
 @app.get("/login", response_class=HTMLResponse)
-async def login_page(request: Request, error: str | None = None, next: str | None = None):
+async def login_page(request: Request, error: str | None = None):
     return templates.TemplateResponse(
         request,
         "auth/login.html",
-        {
-            "csrf_token": _csrf_token(request),
-            "error": error,
-            "next": next or "",
-        },
+        {"csrf_token": _csrf_token(request), "error": error},
     )
 
 
@@ -132,87 +190,111 @@ async def login_page(request: Request, error: str | None = None, next: str | Non
 async def authenticate_user(
     request: Request,
     username: str = Form(...),
+    email: str = Form(...),
+    employee_id: str = Form(...),
     password: str = Form(...),
     role: str = Form(...),
     csrf_token: str = Form(...),
-    next: str = Form(""),
     db: Session = Depends(get_db),
 ):
     if not _csrf_is_valid(request, csrf_token):
-        return await login_page(request, error="Your form expired. Please try again.", next=next)
+        return await login_page(request, error="Your form expired. Please try again.")
 
-    identifier = username.strip()
     user = (
         db.query(User)
         .filter(
-            (User.username == identifier)
-            | (User.email == identifier.lower())
-            | (User.employee_id == identifier)
+            User.username == username.strip().lower(),
+            User.email == email.strip().lower(),
+            User.employee_id == employee_id.strip(),
         )
         .first()
     )
-    if user is None or not user.is_active or not _password_matches(password, user.password_hash):
-        return await login_page(request, error="Invalid credentials. Please try again.", next=next)
-
-    # The chosen role tab must match the account's stored role.
-    if role == "coo" and user.role != UserRole.COO.value:
-        return await login_page(request, error="This account is not an Admin / COO account.", next=next)
-    if role == "officer" and user.role != UserRole.OFFICER.value:
-        return await login_page(request, error="This account is not an Officer / Executive account.", next=next)
+    if (
+        user is None
+        or not _password_matches(password, user.hashed_password)
+        or user.role.value != role
+    ):
+        return await login_page(request, error="The credentials or selected role are incorrect.")
 
     request.session.clear()
     request.session["user_id"] = user.id
-    request.session["csrf_token"] = _csrf_token(request)
-
-    # Open redirects are prevented by only allowing internal destinations.
-    destination = "/admin/dashboard" if user.role == UserRole.COO.value else "/dashboard"
-    if next.startswith("/") and not next.startswith("//"):
-        destination = next
+    destination = "/admin" if user.role == UserRole.COO else "/dashboard"
     return RedirectResponse(destination, status_code=303)
 
 
-@app.get("/admin/dashboard", response_class=HTMLResponse)
-async def admin_dashboard(request: Request, db: Session = Depends(get_db)):
-    """COO overview: team stats, estimation activity and quick links."""
-    user = _current_user(request, db)
+@app.get("/dashboard", response_class=HTMLResponse)
+async def dashboard(request: Request, db: Session = Depends(get_db)):
+    user_id = request.session.get("user_id")
+    user = db.get(User, user_id) if user_id is not None else None
     if user is None:
+        request.session.clear()
         return RedirectResponse("/login", status_code=303)
-    if user.role != UserRole.COO.value:
+    if user.role == UserRole.COO:
+        return RedirectResponse("/admin", status_code=303)
+    return templates.TemplateResponse(
+        request,
+        "home/dashboard.html",
+        {"user": user, "csrf_token": _csrf_token(request)},
+    )
+
+
+@app.get("/admin", response_class=HTMLResponse)
+async def admin_dashboard(request: Request, db: Session = Depends(get_db)):
+    user_id = request.session.get("user_id")
+    user = db.get(User, user_id) if user_id is not None else None
+    if user is None:
+        request.session.clear()
+        return RedirectResponse("/login", status_code=303)
+    if user.role != UserRole.COO:
         return RedirectResponse("/dashboard", status_code=303)
 
-    officers = db.query(User).filter(User.role == UserRole.OFFICER.value).count()
-    coos = db.query(User).filter(User.role == UserRole.COO.value).count()
-    stats = {
-        "officers": officers,
-        "coos": coos,
-        "total": officers + coos,
-    }
+    employees = db.query(User).filter(User.role == UserRole.OFFICER).count()
+    latest_accounts = (
+        db.query(User)
+        .filter(User.role == UserRole.OFFICER)
+        .order_by(User.created_at.desc())
+        .limit(5)
+        .all()
+    )
     return templates.TemplateResponse(
         request,
         "home/admin_dashboard.html",
-        {"user": user, "stats": stats, "csrf_token": _csrf_token(request)},
+        {
+            "user": user,
+            "employee_count": employees,
+            "latest_accounts": latest_accounts,
+            "csrf_token": _csrf_token(request),
+        },
     )
 
 
 @app.get("/admin/users", response_class=HTMLResponse)
-async def admin_users(request: Request, db: Session = Depends(get_db), created: str | None = None):
-    """COO user management: create new employee accounts and list the team."""
-    user = _current_user(request, db)
+async def user_management(
+    request: Request,
+    error: str | None = None,
+    db: Session = Depends(get_db),
+):
+    user_id = request.session.get("user_id")
+    user = db.get(User, user_id) if user_id is not None else None
     if user is None:
+        request.session.clear()
         return RedirectResponse("/login", status_code=303)
-    if user.role != UserRole.COO.value:
+    if user.role != UserRole.COO:
         return RedirectResponse("/dashboard", status_code=303)
-
-    employees = db.query(User).order_by(User.id).all()
+    employees = (
+        db.query(User)
+        .filter(User.role == UserRole.OFFICER)
+        .order_by(User.created_at.desc())
+        .all()
+    )
     return templates.TemplateResponse(
         request,
-        "home/admin_users.html",
+        "home/user_management.html",
         {
             "user": user,
             "employees": employees,
-            "next_employee_id": _next_employee_id(db),
-            "created_username": created,
             "csrf_token": _csrf_token(request),
+            "error": error,
         },
     )
 
@@ -223,89 +305,68 @@ async def create_employee(
     full_name: str = Form(...),
     username: str = Form(...),
     email: str = Form(...),
+    employee_id: str = Form(...),
     password: str = Form(...),
-    role: str = Form("Officer/Executive"),
     csrf_token: str = Form(...),
     db: Session = Depends(get_db),
 ):
-    """COO action: provision a new employee account."""
-    user = _current_user(request, db)
-    if user is None or user.role != UserRole.COO.value:
-        return PlainTextResponse("Forbidden", status_code=403)
+    user_id = request.session.get("user_id")
+    user = db.get(User, user_id) if user_id is not None else None
+    if user is None:
+        request.session.clear()
+        return RedirectResponse("/login", status_code=303)
+    if user.role != UserRole.COO:
+        return RedirectResponse("/dashboard", status_code=303)
     if not _csrf_is_valid(request, csrf_token):
-        return RedirectResponse("/admin/users", status_code=303)
+        return await user_management(request, error="Your form expired. Please try again.", db=db)
 
     full_name = full_name.strip()
     username = username.strip().lower()
     email = email.strip().lower()
-    employee_id = _next_employee_id(db)
-
-    invalid_redirect = "/admin/users"
-    if role not in (UserRole.COO.value, UserRole.OFFICER.value):
-        return RedirectResponse(invalid_redirect, status_code=303)
+    employee_id = employee_id.strip()
     if not full_name or len(full_name) > 120:
-        return RedirectResponse(invalid_redirect, status_code=303)
-    if not username or len(username) > 60 or not username.replace("-", "").replace("_", "").isalnum():
-        return RedirectResponse(invalid_redirect, status_code=303)
-    if not email or len(email) > 120 or "@" not in email:
-        return RedirectResponse(invalid_redirect, status_code=303)
-    if len(password) < 8 or len(password) > 1024:
-        return RedirectResponse(invalid_redirect, status_code=303)
+        return await user_management(request, error="Enter a name of at most 120 characters.", db=db)
+    if not re.fullmatch(r"[a-z0-9._-]{3,80}", username):
+        return await user_management(
+            request,
+            error="Username must be 3–80 characters: letters, numbers, dots, underscores, or hyphens.",
+            db=db,
+        )
+    if len(email) > 120 or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+        return await user_management(request, error="Enter a valid email address.", db=db)
+    if not employee_id or len(employee_id) > 60:
+        return await user_management(
+            request,
+            error="Enter an employee ID of at most 60 characters.",
+            db=db,
+        )
+    if len(password) < 12 or len(password) > 1024:
+        return await user_management(
+            request,
+            error="Password must be between 12 and 1024 characters.",
+            db=db,
+        )
 
-    new_user = User(
-        full_name=full_name,
-        username=username,
-        email=email,
-        employee_id=employee_id,
-        password_hash=_hash_password(password),
-        role=role,
+    db.add(
+        User(
+            full_name=full_name,
+            username=username,
+            email=email,
+            employee_id=employee_id,
+            hashed_password=_hash_password(password),
+            role=UserRole.OFFICER,
+        )
     )
-    db.add(new_user)
     try:
         db.commit()
     except IntegrityError:
         db.rollback()
-        return RedirectResponse(invalid_redirect, status_code=303)
-
-    return RedirectResponse(f"/admin/users?created={quote(username)}", status_code=303)
-
-
-@app.post("/admin/users/{user_id}/delete")
-async def delete_employee(
-    user_id: int,
-    request: Request,
-    csrf_token: str = Form(...),
-    db: Session = Depends(get_db),
-):
-    """COO action: deactivate an employee account (kept for audit safety)."""
-    actor = _current_user(request, db)
-    if actor is None or actor.role != UserRole.COO.value:
-        return PlainTextResponse("Forbidden", status_code=403)
-    if not _csrf_is_valid(request, csrf_token):
-        return RedirectResponse("/admin/users", status_code=303)
-    if user_id == actor.id:
-        return RedirectResponse("/admin/users", status_code=303)
-
-    target = db.get(User, user_id)
-    if target is not None:
-        target.is_active = False
-        db.commit()
-    return RedirectResponse("/admin/users", status_code=303)
-
-
-@app.get("/dashboard", response_class=HTMLResponse)
-async def officer_dashboard(request: Request, db: Session = Depends(get_db)):
-    """Officer/Executive workspace: estimation tools and recent work."""
-    user = _current_user(request, db)
-    if user is None:
-        return RedirectResponse("/login", status_code=303)
-    if user.role == UserRole.COO.value:
-        return RedirectResponse("/admin/dashboard", status_code=303)
-    return templates.TemplateResponse(
-        request,
-        "home/officer_dashboard.html",
-        {"user": user, "csrf_token": _csrf_token(request)},
-    )
+        return await user_management(
+            request,
+            error="That username, email, or employee ID is already in use.",
+            db=db,
+        )
+    return RedirectResponse("/admin/users?created=true", status_code=303)
 
 
 @app.post("/logout")

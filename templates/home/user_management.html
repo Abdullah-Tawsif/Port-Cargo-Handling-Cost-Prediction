@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User management — PortCargo</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='css/home/workspace.css') }}" />
+</head>
+<body class="workspace-page">
+  <header class="workspace-topbar">
+    <a class="brand" href="/" aria-label="PortCargo home">
+      <span class="brand-mark">P</span><span class="brand-name">PORT<span>CARGO</span></span>
+    </a>
+    <nav class="workspace-nav" aria-label="Admin navigation">
+      <a href="/admin">Overview</a>
+      <a class="is-current" href="/admin/users">User management</a>
+    </nav>
+    <div class="topbar-right">
+      <span class="secure-label"><span></span> Secure workspace</span>
+      <span class="topbar-divider"></span>
+      <div class="profile-chip"><span class="avatar avatar--dark">{{ user.full_name[0]|upper }}</span><span>{{ user.full_name }}</span></div>
+      <form action="/logout" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <button class="signout-button" type="submit">Sign out <span aria-hidden="true">↗</span></button>
+      </form>
+    </div>
+  </header>
+
+  <main class="workspace-main management-main">
+    <div class="page-overline"><span class="overline-line"></span> LEADERSHIP / USER MANAGEMENT</div>
+    <div class="management-heading">
+      <div>
+        <p class="eyebrow-dark">TEAM ACCESS</p>
+        <h1>People make<br /><span>the port move.</span></h1>
+        <p>Create and manage access for your officers and executives.</p>
+      </div>
+      <a class="back-link" href="/admin"><span aria-hidden="true">←</span> Back to overview</a>
+    </div>
+
+    <div class="management-grid">
+      <section class="create-panel">
+        <div class="create-panel-heading">
+          <span class="create-icon" aria-hidden="true">+</span>
+          <div><p class="eyebrow-dark">NEW TEAM MEMBER</p><h2>Create employee account</h2></div>
+        </div>
+        <p class="panel-intro">Set up login details for an Officer / Executive. Share the password with the employee securely.</p>
+
+        {% if error %}
+        <p class="form-message form-message--error" role="alert">{{ error }}</p>
+        {% elif request.query_params.get('created') %}
+        <p class="form-message form-message--success" role="status">Employee account created. Share the login details with your team member.</p>
+        {% endif %}
+
+        <form class="employee-form" action="/admin/users" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <label class="field"><span>Full name</span><input type="text" name="full_name" maxlength="120" autocomplete="name" placeholder="e.g. Alex Morgan" required /></label>
+          <div class="form-row">
+            <label class="field"><span>Username</span><input type="text" name="username" minlength="3" maxlength="80" autocomplete="off" placeholder="alex.morgan" pattern="[A-Za-z0-9._-]{3,80}" required /><small>Letters, numbers, dots, _ or -</small></label>
+            <label class="field"><span>Employee ID</span><input type="text" name="employee_id" maxlength="60" autocomplete="off" placeholder="EMP-1042" required /></label>
+          </div>
+          <label class="field"><span>Work email</span><input type="email" name="email" maxlength="120" autocomplete="email" placeholder="alex@port.gov" required /></label>
+          <label class="field"><span>Temporary password</span><input type="password" name="password" minlength="12" maxlength="1024" autocomplete="new-password" placeholder="At least 12 characters" required /><small>Use 12 or more characters. The password is stored securely.</small></label>
+          <div class="form-role-note"><span>ROLE ASSIGNED</span><strong><i></i> Officer / Executive</strong></div>
+          <button class="create-submit" type="submit">Create account <span aria-hidden="true">→</span></button>
+        </form>
+      </section>
+
+      <section class="directory-panel">
+        <div class="directory-heading">
+          <div><p class="eyebrow-dark">PORT TEAM</p><h2>Employee directory <span>{{ employees|length }}</span></h2></div>
+          <label class="search-box"><span aria-hidden="true">⌕</span><input id="employee-search" type="search" placeholder="Search team" aria-label="Search employees" /></label>
+        </div>
+        <div class="directory-table-wrap">
+          <table class="directory-table">
+            <thead><tr><th>EMPLOYEE</th><th>USERNAME / ID</th><th>ROLE</th><th>ADDED</th></tr></thead>
+            <tbody id="employee-list">
+              {% for employee in employees %}
+              <tr class="employee-row" data-search="{{ employee.full_name|lower }} {{ employee.username|lower }} {{ employee.email|lower }} {{ employee.employee_id|lower }}">
+                <td><div class="directory-person"><span class="avatar avatar--soft">{{ employee.full_name[0]|upper }}</span><span><strong>{{ employee.full_name }}</strong><small>{{ employee.email }}</small></span></div></td>
+                <td><span class="employee-username">{{ employee.username }}</span><small class="employee-id">{{ employee.employee_id }}</small></td>
+                <td><span class="table-role"><i></i> Officer</span></td>
+                <td class="added-date">{{ employee.created_at.strftime('%b %d, %Y') if employee.created_at else '—' }}</td>
+              </tr>
+              {% else %}
+              <tr class="directory-empty"><td colspan="4"><span class="empty-icon empty-icon--small">↗</span><strong>No employee accounts yet</strong><p>New accounts will appear here after you create them.</p></td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          <p class="no-search-results" id="no-search-results" hidden>No team members match that search.</p>
+        </div>
+        <p class="directory-footnote"><span class="footnote-mark">i</span> Employee accounts are created by you and cannot self-register.</p>
+      </section>
+    </div>
+  </main>
+  <footer class="workspace-footer"><span>PORTCARGO / USER MANAGEMENT</span><span>Secure port team access</span></footer>
+  <script>
+    const employeeSearch = document.getElementById('employee-search');
+    const employeeRows = document.querySelectorAll('.employee-row');
+    const noResults = document.getElementById('no-search-results');
+    employeeSearch.addEventListener('input', () => {
+      const query = employeeSearch.value.trim().toLowerCase();
+      let visibleCount = 0;
+      employeeRows.forEach((row) => {
+        const matches = row.dataset.search.includes(query);
+        row.hidden = !matches;
+        if (matches) visibleCount += 1;
+      });
+      noResults.hidden = visibleCount > 0 || employeeRows.length === 0;
+    });
+  </script>
+</body>
+</html>

@@ -3,24 +3,80 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard — Port Cargo Estimator</title>
-  <link rel="stylesheet" href="{{ url_for('static', path='css/home/index.css') }}" />
+  <title>My workspace — PortCargo</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='css/home/workspace.css') }}" />
 </head>
-<body>
-  <header class="site-header">
-    <a class="brand" href="/">
-      <span class="brand-name">PortCargo Estimator</span>
+<body class="workspace-page">
+  <header class="workspace-topbar">
+    <a class="brand" href="/" aria-label="PortCargo home">
+      <span class="brand-mark">P</span><span class="brand-name">PORT<span>CARGO</span></span>
     </a>
-    <form action="/logout" method="post">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
-      <button class="nav-link button-link" type="submit">Sign out</button>
-    </form>
+    <div class="topbar-right">
+      <span class="secure-label"><span></span> Secure workspace</span>
+      <span class="topbar-divider"></span>
+      <div class="profile-chip"><span class="avatar">{{ user.full_name[0]|upper }}</span><span>{{ user.full_name }}</span></div>
+      <form action="/logout" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <button class="signout-button" type="submit">Sign out <span aria-hidden="true">↗</span></button>
+      </form>
+    </div>
   </header>
-  <main class="dashboard">
-    <p class="eyebrow">{{ user.role.value }}</p>
-    <h1>Welcome, {{ user.full_name }}</h1>
-    <p>Your account is connected. Cost estimation and approval tools are not yet available.</p>
-    <a class="btn btn-primary" href="/">Return to home</a>
+
+  <main class="workspace-main employee-main">
+    <div class="page-overline"><span class="overline-line"></span> OPERATIONS / MY WORKSPACE</div>
+    <section class="welcome-panel">
+      <div class="welcome-copy">
+        <p class="role-badge"><span></span> OFFICER / EXECUTIVE</p>
+        <h1>Good to have you,<br /><span>{{ user.full_name.split(' ')[0] }}.</span></h1>
+        <p>Your operations workspace is ready. Keep your port handling work organized and close at hand.</p>
+        <a class="workspace-button" href="#workspace">Go to my workspace <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="welcome-art" aria-hidden="true">
+        <div class="welcome-sun"></div><div class="welcome-crane"><i></i><b></b></div>
+        <div class="welcome-boxes"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="welcome-vessel"><i></i><i></i><i></i><b></b></div>
+        <div class="welcome-water"></div>
+        <span class="art-caption">PORT OPERATIONS<br />TEAM WORKSPACE</span>
+      </div>
+    </section>
+
+    <section class="employee-summary" aria-label="Account details">
+      <article class="summary-card">
+        <span class="summary-label">YOUR ROLE</span><strong>Officer / Executive</strong>
+        <span class="summary-foot">Operations team access</span>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">EMPLOYEE ID</span><strong>{{ user.employee_id }}</strong>
+        <span class="summary-foot">Your unique staff identifier</span>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">ACCOUNT STATUS</span><strong class="status-active"><i></i> Active</strong>
+        <span class="summary-foot">Provisioned by port leadership</span>
+      </article>
+    </section>
+
+    <section class="employee-workspace" id="workspace">
+      <div class="section-title-row">
+        <div><p class="eyebrow-dark">YOUR OPERATIONS</p><h2>Workspace overview</h2></div>
+        <span class="workspace-date">PORT CARGO / ESTIMATOR</span>
+      </div>
+      <div class="workspace-empty">
+        <div class="empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><path d="M7 34h34M11 30V13h26v17M16 19h16M16 24h11M16 29h7M19 13V8h10v5"/></svg>
+        </div>
+        <div>
+          <span class="empty-kicker">YOUR SPACE, READY</span>
+          <h3>Nothing on the dock just yet</h3>
+          <p>When cost estimation tools are enabled for your team, your submitted work and operational updates will appear here.</p>
+        </div>
+        <span class="empty-status"><i></i> Workspace online</span>
+      </div>
+      <div class="employee-footnote">
+        <span class="footnote-mark">i</span>
+        <p>Need access or account help? Contact your port administrator. Your account is managed by leadership.</p>
+      </div>
+    </section>
   </main>
+  <footer class="workspace-footer"><span>PORTCARGO / OPERATIONS</span><span>Secure port team access</span></footer>
 </body>
 </html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leadership overview — PortCargo</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='css/home/workspace.css') }}" />
+</head>
+<body class="workspace-page">
+  <header class="workspace-topbar">
+    <a class="brand" href="/" aria-label="PortCargo home">
+      <span class="brand-mark">P</span><span class="brand-name">PORT<span>CARGO</span></span>
+    </a>
+    <nav class="workspace-nav" aria-label="Admin navigation">
+      <a class="is-current" href="/admin">Overview</a>
+      <a href="/admin/users">User management</a>
+    </nav>
+    <div class="topbar-right">
+      <span class="secure-label"><span></span> Secure workspace</span>
+      <span class="topbar-divider"></span>
+      <div class="profile-chip"><span class="avatar avatar--dark">{{ user.full_name[0]|upper }}</span><span>{{ user.full_name }}</span></div>
+      <form action="/logout" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <button class="signout-button" type="submit">Sign out <span aria-hidden="true">↗</span></button>
+      </form>
+    </div>
+  </header>
+
+  <main class="workspace-main">
+    <div class="page-overline"><span class="overline-line"></span> LEADERSHIP / OVERVIEW <span class="overline-spacer"></span><span class="live-status"><i></i> SYSTEM OPERATIONAL</span></div>
+    <section class="admin-hero">
+      <div class="admin-hero-copy">
+        <p class="role-badge role-badge--light"><span></span> ADMINISTRATOR / COO</p>
+        <h1>Welcome back,<br /><span>{{ user.full_name.split(' ')[0] }}.</span></h1>
+        <p>A clear view of your people and port operations starts here.</p>
+        <a class="workspace-button workspace-button--light" href="/admin/users">Manage employee accounts <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="admin-hero-visual" aria-hidden="true">
+        <div class="admin-sun"></div><div class="admin-crane admin-crane--one"><i></i><b></b></div>
+        <div class="admin-crane admin-crane--two"><i></i><b></b></div>
+        <div class="admin-containers"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="admin-ship"><i></i><i></i><i></i><b></b></div>
+        <div class="admin-water"></div>
+        <span class="admin-visual-label">A CONNECTED PORT<br />STARTS WITH YOUR TEAM</span>
+      </div>
+      <div class="hero-corner-label">PORTCARGO <span>•</span> COO PORTAL</div>
+    </section>
+
+    <section class="admin-stats" aria-label="Leadership metrics">
+      <article class="admin-stat">
+        <div class="stat-heading"><span>TEAM ACCOUNTS</span><span class="stat-icon">↗</span></div>
+        <strong>{{ employee_count }}</strong>
+        <p>Officer &amp; executive accounts</p>
+        <span class="stat-accent"></span>
+      </article>
+      <article class="admin-stat">
+        <div class="stat-heading"><span>YOUR ACCESS</span><span class="stat-icon">◈</span></div>
+        <strong class="stat-word">COO</strong>
+        <p>Leadership workspace</p>
+        <span class="stat-accent stat-accent--blue"></span>
+      </article>
+      <article class="admin-stat">
+        <div class="stat-heading"><span>ACCOUNT CONTROL</span><span class="stat-icon">✓</span></div>
+        <strong class="stat-word">Centralized</strong>
+        <p>Provision employee access here</p>
+        <span class="stat-accent stat-accent--gold"></span>
+      </article>
+    </section>
+
+    <section class="admin-content-grid">
+      <div class="admin-panel">
+        <div class="panel-heading">
+          <div><p class="eyebrow-dark">TEAM DIRECTORY</p><h2>Recently added</h2></div>
+          <a class="panel-link" href="/admin/users">View all <span aria-hidden="true">→</span></a>
+        </div>
+        {% if latest_accounts %}
+        <div class="recent-list">
+          {% for employee in latest_accounts %}
+          <div class="recent-person">
+            <span class="avatar avatar--soft">{{ employee.full_name[0]|upper }}</span>
+            <div class="person-detail"><strong>{{ employee.full_name }}</strong><span>{{ employee.employee_id }} · {{ employee.email }}</span></div>
+            <span class="person-role">OFFICER</span>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="recent-empty"><span class="empty-dot"></span><div><strong>Your directory is ready</strong><p>Create an employee account to start building your team.</p></div></div>
+        {% endif %}
+        <a class="add-person-link" href="/admin/users"><span>+</span> Create employee account</a>
+      </div>
+
+      <aside class="admin-side-panel">
+        <div class="side-panel-top">
+          <span class="side-panel-icon">↗</span>
+          <p class="eyebrow-dark">QUICK ACTION</p>
+          <h2>Bring your team in.</h2>
+          <p>Create a secure employee login with their own username, email, ID, and password.</p>
+          <a href="/admin/users" class="side-action">Open user management <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="side-panel-bottom"><span>ACCESS NOTE</span><p>Only you can create employee accounts. Public registration is disabled.</p></div>
+      </aside>
+    </section>
+  </main>
+  <footer class="workspace-footer"><span>PORTCARGO / LEADERSHIP</span><span>Secure port team access</span></footer>
+</body>
+</html>
