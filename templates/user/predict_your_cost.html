@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Predict your cost — PortCargo</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='css/shared/workspace.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', path='css/user/user.css') }}" />
+</head>
+<body class="workspace-page user-page estimator-page">
+  <header class="workspace-topbar">
+    <a class="brand" href="/" aria-label="PortCargo home">
+      <span class="brand-mark">P</span><span class="brand-name">PORT<span>CARGO</span></span>
+    </a>
+    <nav class="workspace-nav user-nav" aria-label="User navigation">
+      <a href="/dashboard">Overview</a>
+      <a class="is-current" href="/predict-cost">Predict your cost</a>
+    </nav>
+    <div class="topbar-right">
+      <span class="secure-label"><span></span> Secure workspace</span>
+      <span class="topbar-divider"></span>
+      <div class="profile-chip"><span class="avatar">{{ user.full_name[0]|upper }}</span><span>{{ user.full_name }}</span></div>
+      <form action="/logout" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <button class="signout-button" type="submit">Sign out <span aria-hidden="true">↗</span></button>
+      </form>
+    </div>
+  </header>
+
+  <main class="workspace-main estimator-main">
+    <div class="page-overline"><span class="overline-line"></span> OPERATIONS / COST ESTIMATOR</div>
+    <section class="estimator-intro">
+      <p class="role-badge"><span></span> OFFICER / EXECUTIVE</p>
+      <h1>Predict your handling cost.</h1>
+      <p>Enter the cargo and operation details. Keep quantity and unit paired: bags, tonnes, cubic metres, pieces, and containers are not interchangeable.</p>
+      <div class="estimator-notice" role="status">
+        The input form is ready, but the trained prediction model is not connected yet. No estimate will be calculated or submitted.
+      </div>
+    </section>
+
+    <form class="prediction-form" onsubmit="return false">
+      <fieldset class="prediction-section">
+        <legend><span>01</span> Cargo details</legend>
+        <div class="prediction-grid">
+          <label class="field">
+            <span>Cargo type</span>
+            <select id="cargo-type" name="cargo_type" required>
+              <option value="">Select cargo type</option>
+              <option value="Bagged cargo">Bagged cargo</option>
+              <option value="Dry bulk">Dry bulk</option>
+              <option value="Liquid bulk">Liquid bulk</option>
+              <option value="General cargo">General cargo</option>
+              <option value="Containerized cargo">Containerized cargo</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Cargo subtype</span>
+            <select id="cargo-subtype" name="cargo_subtype" required disabled>
+              <option value="">Choose a cargo type first</option>
+              <option value="Standard commodity bags" data-cargo-type="Bagged cargo">Standard commodity bags</option>
+              <option value="Jumbo bags" data-cargo-type="Bagged cargo">Jumbo bags</option>
+              <option value="Low-density agribulk" data-cargo-type="Dry bulk">Low-density agribulk</option>
+              <option value="High-density minerals" data-cargo-type="Dry bulk">High-density minerals</option>
+              <option value="Liquefied gas" data-cargo-type="Liquid bulk">Liquefied gas</option>
+              <option value="Petroleum and crude" data-cargo-type="Liquid bulk">Petroleum and crude</option>
+              <option value="Standard breakbulk" data-cargo-type="General cargo">Standard breakbulk</option>
+              <option value="Heavy lift / project cargo" data-cargo-type="General cargo">Heavy lift / project cargo</option>
+              <option value="Standard dry container" data-cargo-type="Containerized cargo">Standard dry container</option>
+              <option value="Reefer container" data-cargo-type="Containerized cargo">Reefer container</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Cargo quantity</span>
+            <input type="number" name="cargo_quantity" min="0.01" step="any" placeholder="Enter quantity" required />
+          </label>
+          <label class="field">
+            <span>Quantity unit</span>
+            <select id="quantity-unit" name="quantity_unit" required disabled>
+              <option value="">Select a cargo subtype first</option>
+            </select>
+            <small>No automatic conversion is applied.</small>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="prediction-section">
+        <legend><span>02</span> Handling details</legend>
+        <div class="prediction-grid">
+          <label class="field"><span>Operation type</span>
+            <select name="operation_type" required>
+              <option value="">Select operation</option><option>Loading</option><option>Unloading</option>
+            </select>
+          </label>
+          <label class="field"><span>Handling method</span>
+            <select name="handling_method" required>
+              <option value="">Select method</option><option>Manual</option><option>Semi-mechanical</option><option>Mechanical</option>
+            </select>
+          </label>
+          <label class="field"><span>Handling arrangement</span>
+            <select name="handling_arrangement" required>
+              <option value="">Select arrangement</option><option>Ship to truck</option><option>Truck to ship</option><option>Ship to yard</option><option>Yard to ship</option>
+            </select>
+          </label>
+          <label class="field"><span>Shift</span>
+            <select name="shift_type" required>
+              <option value="">Select shift</option><option>Day</option><option>Night</option>
+            </select>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="prediction-section">
+        <legend><span>03</span> Labour details</legend>
+        <div class="prediction-grid prediction-grid--four">
+          <label class="field"><span>General labourers</span><input type="number" name="general_labourers" min="0" step="1" value="0" required /></label>
+          <label class="field"><span>Skilled workers</span><input type="number" name="skilled_workers" min="0" step="1" value="0" required /></label>
+          <label class="field"><span>Crane operators</span><input type="number" name="crane_operators" min="0" step="1" value="0" required /></label>
+          <label class="field"><span>Payloader operators</span><input type="number" name="payloader_operators" min="0" step="1" value="0" required /></label>
+          <label class="field"><span>Forklift operators</span><input type="number" name="forklift_operators" min="0" step="1" value="0" required /></label>
+          <label class="field"><span>Reach stacker operators</span><input type="number" name="reach_stacker_operators" min="0" step="1" value="0" required /></label>
+          <label class="field"><span>Prime mover operators</span><input type="number" name="prime_mover_operators" min="0" step="1" value="0" required /></label>
+          <label class="field"><span>Supervisors</span><input type="number" name="supervisors" min="0" step="1" value="0" required /></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="prediction-section">
+        <legend><span>04</span> Equipment details</legend>
+        <div class="prediction-grid prediction-grid--four">
+          <label class="field"><span>Cranes</span><input type="number" name="crane_count" min="0" step="1" value="0" required /></label>
+          <label class="field"><span>Payloaders</span><input type="number" name="payloader_count" min="0" step="1" value="0" required /></label>
+          <label class="field"><span>Forklifts</span><input type="number" name="forklift_count" min="0" step="1" value="0" required /></label>
+          <label class="field"><span>Reach stackers</span><input type="number" name="reach_stacker_count" min="0" step="1" value="0" required /></label>
+          <label class="field"><span>Prime movers</span><input type="number" name="prime_mover_count" min="0" step="1" value="0" required /></label>
+          <label class="field"><span>Trailers</span><input type="number" name="trailer_count" min="0" step="1" value="0" required /></label>
+          <label class="field"><span>Grabs</span><input type="number" name="grab_quantity" min="0" step="1" value="0" required /></label>
+          <label class="field"><span>Wire slings</span><input type="number" name="wire_sling_quantity" min="0" step="1" value="0" required /></label>
+          <label class="field"><span>Rope slings</span><input type="number" name="rope_sling_quantity" min="0" step="1" value="0" required /></label>
+          <label class="field"><span>Shackles</span><input type="number" name="shackle_quantity" min="0" step="1" value="0" required /></label>
+          <label class="field"><span>Other lifting gear</span><input type="number" name="other_lifting_gear_quantity" min="0" step="1" value="0" required /></label>
+          <label class="field"><span>Pumps / pipelines</span><input type="number" name="pumps_pipelines_count" min="0" step="1" value="0" required /></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="prediction-section">
+        <legend><span>05</span> Operating details</legend>
+        <div class="prediction-grid prediction-grid--four">
+          <label class="field"><span>Working hours</span><input type="number" name="working_hours" min="0" step="0.1" placeholder="Hours" required /></label>
+          <label class="field"><span>Overtime hours</span><input type="number" name="overtime_hours" min="0" step="0.1" value="0" required /></label>
+          <label class="field"><span>Crane operating hours</span><input type="number" name="crane_operating_hours" min="0" step="0.1" value="0" required /></label>
+          <label class="field"><span>Payloader operating hours</span><input type="number" name="payloader_operating_hours" min="0" step="0.1" value="0" required /></label>
+          <label class="field"><span>Forklift operating hours</span><input type="number" name="forklift_operating_hours" min="0" step="0.1" value="0" required /></label>
+          <label class="field"><span>Reach stacker operating hours</span><input type="number" name="reach_stacker_operating_hours" min="0" step="0.1" value="0" required /></label>
+          <label class="field"><span>Prime mover operating hours</span><input type="number" name="prime_mover_operating_hours" min="0" step="0.1" value="0" required /></label>
+          <label class="field"><span>Trailer operating hours</span><input type="number" name="trailer_operating_hours" min="0" step="0.1" value="0" required /></label>
+          <label class="field"><span>Pump / pipeline operating hours</span><input type="number" name="pump_pipeline_operating_hours" min="0" step="0.1" value="0" required /></label>
+          <label class="field"><span>Reefer temperature (°C)</span><input id="reefer-temperature" type="number" name="reefer_temperature_c" step="0.1" placeholder="Only for reefer containers" disabled /></label>
+          <label class="field"><span>Reefer power consumption (kWh)</span><input type="number" name="reefer_power_consumption_kwh" min="0" step="any" value="0" required /></label>
+          <label class="field"><span>Diesel consumption (litres)</span><input type="number" name="diesel_consumption_litres" min="0" step="any" placeholder="Litres" required /></label>
+        </div>
+        <input id="reefer-applicable" type="hidden" name="reefer_temperature_applicable" value="0" />
+      </fieldset>
+
+      <div class="prediction-actions">
+        <a class="back-link" href="/dashboard"><span aria-hidden="true">←</span> Back to workspace</a>
+        <button class="estimate-submit" type="button" disabled>Prediction model not connected</button>
+      </div>
+    </form>
+  </main>
+  <footer class="workspace-footer"><span>PORTCARGO / COST ESTIMATOR</span><span>Secure port team access</span></footer>
+
+  <script>
+    const cargoType = document.getElementById('cargo-type');
+    const cargoSubtype = document.getElementById('cargo-subtype');
+    const quantityUnit = document.getElementById('quantity-unit');
+    const reeferTemperature = document.getElementById('reefer-temperature');
+    const reeferApplicable = document.getElementById('reefer-applicable');
+    const subtypeOptions = Array.from(cargoSubtype.querySelectorAll('option[data-cargo-type]'));
+    const unitsBySubtype = {
+      'Standard commodity bags': ['bags'],
+      'Jumbo bags': ['bags'],
+      'Low-density agribulk': ['MT'],
+      'High-density minerals': ['MT'],
+      'Liquefied gas': ['CBM'],
+      'Petroleum and crude': ['MT', 'CBM'],
+      'Standard breakbulk': ['CBM', 'MT'],
+      'Heavy lift / project cargo': ['pieces'],
+      'Standard dry container': ['FEU_40ft', 'TEU_20ft'],
+      'Reefer container': ['reefer_containers']
+    };
+
+    function updateSubtypeOptions() {
+      const previousSubtype = cargoSubtype.value;
+      const selectedType = cargoType.value;
+      subtypeOptions.forEach((option) => {
+        option.hidden = option.dataset.cargoType !== selectedType;
+      });
+      cargoSubtype.disabled = !selectedType;
+      if (!subtypeOptions.some((option) => option.value === previousSubtype && option.dataset.cargoType === selectedType)) {
+        cargoSubtype.value = '';
+      }
+      updateUnitOptions();
+    }
+
+    function updateUnitOptions() {
+      const selectedSubtype = cargoSubtype.value;
+      const units = unitsBySubtype[selectedSubtype] || [];
+      quantityUnit.replaceChildren(new Option(units.length ? 'Select quantity unit' : 'Select a cargo subtype first', ''));
+      units.forEach((unit) => quantityUnit.add(new Option(unit, unit)));
+      quantityUnit.disabled = units.length === 0;
+      const isReefer = selectedSubtype === 'Reefer container';
+      reeferApplicable.value = isReefer ? '1' : '0';
+      reeferTemperature.disabled = !isReefer;
+      reeferTemperature.required = isReefer;
+      if (!isReefer) reeferTemperature.value = '';
+    }
+
+    cargoType.addEventListener('change', updateSubtypeOptions);
+    cargoSubtype.addEventListener('change', updateUnitOptions);
+  </script>
+</body>
+</html>

@@ -38,6 +38,10 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 
 templates = Jinja2Templates(directory="templates")
 PASSWORD_ITERATIONS = 600_000
+COO_USERNAME = "admin"
+COO_EMAIL = "coo@port.gov"
+COO_EMPLOYEE_ID = "EMP-00001"
+COO_FULL_NAME = "Port Administrator"
 
 
 @app.on_event("startup")
@@ -69,17 +73,16 @@ def create_database_tables():
 
 
 def _provision_coo_account():
-    username = os.getenv("COO_USERNAME", "").strip().lower()
-    email = os.getenv("COO_EMAIL", "").strip().lower()
-    employee_id = os.getenv("COO_EMPLOYEE_ID", "").strip()
+    username = COO_USERNAME
+    email = COO_EMAIL
+    employee_id = COO_EMPLOYEE_ID
     password = os.getenv("COO_PASSWORD", "")
-    full_name = os.getenv("COO_FULL_NAME", "Port Operations Admin").strip()
-    if not all((username, email, employee_id, password)):
+    if not password:
         logging.warning(
-            "COO account is not provisioned. Configure COO_USERNAME, COO_EMAIL, "
-            "COO_EMPLOYEE_ID, and COO_PASSWORD in the backend environment."
+            "COO account is not provisioned. Configure COO_PASSWORD in the backend environment."
         )
         return
+    full_name = COO_FULL_NAME
     if (
         not re.fullmatch(r"[a-z0-9._-]{3,80}", username)
         or len(email) > 120
@@ -90,8 +93,8 @@ def _provision_coo_account():
         or len(password) > 1024
     ):
         logging.error(
-            "COO account is not provisioned. Check that the configured username, "
-            "email, employee ID, and password meet the account requirements."
+            "COO account is not provisioned. Check that the built-in admin identity "
+            "and configured password meet the account requirements."
         )
         return
 
@@ -233,7 +236,23 @@ async def dashboard(request: Request, db: Session = Depends(get_db)):
         return RedirectResponse("/admin", status_code=303)
     return templates.TemplateResponse(
         request,
-        "home/dashboard.html",
+        "user/user_dashboard.html",
+        {"user": user, "csrf_token": _csrf_token(request)},
+    )
+
+
+@app.get("/predict-cost", response_class=HTMLResponse)
+async def predict_your_cost(request: Request, db: Session = Depends(get_db)):
+    user_id = request.session.get("user_id")
+    user = db.get(User, user_id) if user_id is not None else None
+    if user is None:
+        request.session.clear()
+        return RedirectResponse("/login", status_code=303)
+    if user.role != UserRole.OFFICER:
+        return RedirectResponse("/admin", status_code=303)
+    return templates.TemplateResponse(
+        request,
+        "user/predict_your_cost.html",
         {"user": user, "csrf_token": _csrf_token(request)},
     )
 
@@ -258,7 +277,7 @@ async def admin_dashboard(request: Request, db: Session = Depends(get_db)):
     )
     return templates.TemplateResponse(
         request,
-        "home/admin_dashboard.html",
+        "admin/admin_dashboard.html",
         {
             "user": user,
             "employee_count": employees,
@@ -289,7 +308,7 @@ async def user_management(
     )
     return templates.TemplateResponse(
         request,
-        "home/user_management.html",
+        "admin/user_management.html",
         {
             "user": user,
             "employees": employees,

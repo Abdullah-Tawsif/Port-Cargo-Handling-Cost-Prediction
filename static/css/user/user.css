@@ -1,0 +1,156 @@
+.user-page .workspace-nav a,
+.user-page .profile-chip,
+.user-page .signout-button { font-size: 13px; }
+.user-page .secure-label { font-size: 11px; }
+.user-page .page-overline { font-size: 11px; }
+.user-page .eyebrow-dark { font-size: 11px; }
+.user-page .welcome-panel {
+  display: block;
+  min-height: 0;
+  background: #0b3548;
+}
+.user-page .welcome-copy { padding: 40px 46px; }
+.user-page .welcome-copy h1 { font-size: clamp(3rem, 5vw, 4.2rem); }
+.user-page .welcome-copy > p:not(.role-badge) { font-size: 14px; }
+.user-page .role-badge { font-size: 10px; }
+.user-page .workspace-button { min-height: 44px; padding: 0 16px; font-size: 12px; }
+.user-page .summary-label { font-size: 10px; }
+.user-page .summary-card strong { font-size: 18px; }
+.user-page .summary-foot { font-size: 11px; }
+.user-page .section-title-row h2 { font-size: 23px; }
+.user-page .workspace-date { font-size: 10px; }
+.user-page .empty-kicker { font-size: 9px; }
+.user-page .workspace-empty h3 { font-size: 19px; }
+.user-page .workspace-empty p { font-size: 13px; }
+.user-page .empty-status { font-size: 12px; }
+.user-page .employee-footnote,
+.user-page .employee-footnote p,
+.user-page .workspace-footer { font-size: 11px; }
+.user-page .estimate-link { text-decoration: none; }
+.user-page .estimate-link span { font-size: 17px; }
+
+.estimator-main { padding-top: 31px; }
+.estimator-intro {
+  margin-bottom: 22px;
+  padding: 30px 34px;
+  color: #fff;
+  background: #0b3548;
+}
+.estimator-intro .role-badge { color: #a7c7c3; }
+.estimator-intro h1 {
+  margin: 0;
+  font-family: "Manrope", sans-serif;
+  font-size: clamp(2.4rem, 4vw, 3.5rem);
+  letter-spacing: -.06em;
+  line-height: 1.08;
+}
+.estimator-intro > p:not(.role-badge) {
+  max-width: 760px;
+  margin: 12px 0 0;
+  color: #c4d6d7;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.estimator-notice {
+  margin-top: 20px;
+  padding: 12px 14px;
+  border-left: 3px solid #85d9c8;
+  color: #e4f2ee;
+  background: rgba(255,255,255,.08);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.prediction-form { display: grid; gap: 16px; }
+.prediction-section {
+  min-width: 0;
+  margin: 0;
+  padding: 22px;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+.prediction-section legend {
+  padding: 0 8px;
+  color: #193d4a;
+  font-family: "Manrope", sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+}
+.prediction-section legend span {
+  margin-right: 8px;
+  color: #388d81;
+  font-family: "DM Sans", sans-serif;
+  font-size: 12px;
+  letter-spacing: .08em;
+}
+.prediction-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding-top: 10px;
+}
+.prediction-grid--four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.user-page .field { min-width: 0; }
+.user-page .field > span { color: #536b76; font-size: 12px; }
+.user-page .field input,
+.user-page .field select {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 11px;
+  border: 1px solid #dfe8e6;
+  border-radius: 4px;
+  outline: 0;
+  color: #294653;
+  background: #fbfcfc;
+  font: inherit;
+  font-size: 14px;
+}
+.user-page .field input:focus,
+.user-page .field select:focus {
+  border-color: #58a99b;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(77,169,143,.12);
+}
+.user-page .field input:disabled {
+  color: #9aa8ad;
+  background: #f0f3f2;
+  cursor: not-allowed;
+}
+.user-page .field small { color: #778a91; font-size: 11px; }
+.prediction-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0 16px;
+}
+.prediction-actions .back-link { margin: 0; font-size: 13px; }
+.estimate-submit {
+  min-height: 46px;
+  padding: 0 18px;
+  border: 0;
+  color: #fff;
+  background: #7d9695;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: not-allowed;
+}
+.user-page .workspace-footer { font-size: 10px; }
+
+@media (max-width: 900px) {
+  .prediction-grid--four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 660px) {
+  .user-page .welcome-copy { padding: 30px 24px; }
+  .user-page .welcome-copy h1 { font-size: 2.8rem; }
+  .user-page .workspace-nav a { font-size: 12px; }
+  .estimator-intro { padding: 24px 20px; }
+  .estimator-intro h1 { font-size: 2.5rem; }
+  .estimator-intro > p:not(.role-badge) { font-size: 14px; }
+  .prediction-section { padding: 18px 14px; }
+  .prediction-grid,
+  .prediction-grid--four { grid-template-columns: 1fr; gap: 13px; }
+  .prediction-section legend { font-size: 17px; }
+  .prediction-actions { align-items: stretch; flex-direction: column-reverse; }
+  .prediction-actions .back-link { align-self: flex-start; }
+}
