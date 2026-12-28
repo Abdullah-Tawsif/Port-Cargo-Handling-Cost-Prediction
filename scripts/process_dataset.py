@@ -17,7 +17,17 @@ TEXT_COLUMNS = {
     "operation_type",
     "handling_method",
     "handling_arrangement",
-    "shift_type",
+}
+REQUIRED_COLUMNS = {
+    "record_id",
+    "cargo_type",
+    "cargo_subtype",
+    "cargo_quantity",
+    "quantity_unit",
+    "operation_type",
+    "handling_method",
+    "handling_arrangement",
+    TARGET_COLUMN,
 }
 DROP_COLUMNS = {
     "record_id",
@@ -32,7 +42,6 @@ DROP_COLUMNS = {
 REEFER_SUBTYPE = "Reefer container"
 REEFER_UNIT = "reefer_containers"
 OPTIONAL_NUMERIC_COLUMN = "reefer_temperature_c"
-REEFER_INDICATOR_COLUMN = "reefer_temperature_applicable"
 
 
 def process_dataset() -> tuple[int, int]:
@@ -48,25 +57,13 @@ def process_dataset() -> tuple[int, int]:
         if len(fieldnames) != len(set(fieldnames)):
             raise ValueError("Raw dataset contains duplicate column names.")
 
-        required_columns = {
-            "record_id",
-            "cargo_subtype",
-            "cargo_quantity",
-            "quantity_unit",
-            OPTIONAL_NUMERIC_COLUMN,
-            TARGET_COLUMN,
-            "synthetic_disruption_factor",
-            *DROP_COLUMNS,
-        }
-        missing_columns = required_columns.difference(fieldnames)
+        missing_columns = REQUIRED_COLUMNS.difference(fieldnames)
         if missing_columns:
             raise ValueError(f"Raw dataset is missing columns: {sorted(missing_columns)}")
-        if REEFER_INDICATOR_COLUMN in fieldnames:
-            raise ValueError(f"Raw dataset already contains {REEFER_INDICATOR_COLUMN}.")
 
-        output_fields = [name for name in fieldnames if name not in DROP_COLUMNS]
-        temp_index = output_fields.index(OPTIONAL_NUMERIC_COLUMN)
-        output_fields.insert(temp_index + 1, REEFER_INDICATOR_COLUMN)
+        output_fields = [
+            name for name in fieldnames if name not in DROP_COLUMNS
+        ]
         seen_ids: set[str] = set()
         row_count = 0
 
@@ -84,7 +81,11 @@ def process_dataset() -> tuple[int, int]:
                     name: (raw_row.get(name) or "").strip()
                     for name in fieldnames
                 }
-                if any(not value for name, value in row.items() if name != OPTIONAL_NUMERIC_COLUMN):
+                if any(
+                    not value
+                    for name, value in row.items()
+                    if name != OPTIONAL_NUMERIC_COLUMN
+                ):
                     raise ValueError(f"Missing required value on CSV line {line_number}.")
                 if row["record_id"] in seen_ids:
                     raise ValueError(f"Duplicate record_id on CSV line {line_number}.")
@@ -93,10 +94,6 @@ def process_dataset() -> tuple[int, int]:
                 is_reefer = row["cargo_subtype"] == REEFER_SUBTYPE
                 if (row["quantity_unit"] == REEFER_UNIT) != is_reefer:
                     raise ValueError(f"Reefer subtype/unit mismatch on CSV line {line_number}.")
-                if is_reefer != bool(row[OPTIONAL_NUMERIC_COLUMN]):
-                    raise ValueError(
-                        f"Reefer temperature applicability mismatch on CSV line {line_number}."
-                    )
 
                 processed_row: dict[str, str] = {}
                 for name in fieldnames:
@@ -125,7 +122,6 @@ def process_dataset() -> tuple[int, int]:
                         )
                     processed_row[name] = value
 
-                processed_row[REEFER_INDICATOR_COLUMN] = "1" if is_reefer else "0"
                 writer.writerow(processed_row)
                 row_count += 1
 

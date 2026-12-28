@@ -29,4 +29,19 @@ python main.py
 
 The application uses `DATABASE_URL` when configured and otherwise creates/uses `port_handling.db` in the project directory.
 
+## Train the cost prediction model
+
+Install the packages in `requirements.txt`, then train and compare the baseline models:
+
+```powershell
+python scripts/process_dataset.py
+python scripts/train_model.py
+```
+
+The processing step validates the current raw CSV, removes identifiers and cost-component/disruption leakage, and writes the model-ready CSV. Training makes a reproducible 80/20 train/test split and evaluates Ridge Regression, Extra Trees, and Random Forest using MAE and RMSE in BDT plus R². It selects the lowest-MAE model, refits its complete preprocessing-and-regression pipeline on all processed rows, and saves it to `artifacts/cargo_cost_model.joblib`. Categorical encoding and numeric/categorical imputation are fitted inside each pipeline, so no manual CSV encoding or imputation is needed.
+
+The `/predict-cost` officer form matches the model feature schema and uses the saved pipeline for estimates. Vercel runs `scripts/build_pipeline.py` during its build to process the raw CSV and train the matching model artifact; keep the edited raw CSV in the deployed repository. The Vercel build fails clearly if processing or training fails instead of deploying an app that cannot make predictions.
+
+For Vercel, configure `DATABASE_URL` to a persistent PostgreSQL database, plus `COO_PASSWORD` and a persistent `SESSION_SECRET` in the project’s environment settings. Do not rely on the local SQLite fallback for deployed user accounts.
+
 https://port-cargo.vercel.app/

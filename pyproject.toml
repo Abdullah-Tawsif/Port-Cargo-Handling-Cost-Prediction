@@ -1,0 +1,10 @@
+[project]
+name = "port-cargo-handling-cost-prediction"
+version = "0.1.0"
+requires-python = ">=3.12,<3.14"
+
+[tool.vercel]
+entrypoint = "main:app"
+
+[tool.vercel.scripts]
+build = "python scripts/build_pipeline.py"

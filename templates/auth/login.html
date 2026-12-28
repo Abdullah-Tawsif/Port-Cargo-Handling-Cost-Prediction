@@ -3,98 +3,89 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sign in — Port Cargo Estimator</title>
+  <meta name="theme-color" content="#f5f8f6" />
+  <title>Sign in — PortCargo</title>
   <link rel="stylesheet" href="{{ url_for('static', path='css/auth/login.css') }}" />
 </head>
 <body>
-  <!-- Animated ocean-blue gradient backdrop with subtle waves -->
-  <div class="bg-waves" aria-hidden="true">
-    <svg viewBox="0 0 1440 200" preserveAspectRatio="none">
-      <path class="wave wave-1"
-            d="M0,120 C240,60 480,180 720,120 C960,60 1200,180 1440,120 L1440,200 L0,200 Z"
-            fill="#ffffff" opacity="0.10"/>
-      <path class="wave wave-2"
-            d="M0,140 C240,90 480,190 720,140 C960,90 1200,190 1440,140 L1440,200 L0,200 Z"
-            fill="#ffffff" opacity="0.16"/>
-    </svg>
-  </div>
-
-  <main class="auth">
-    <!-- Glassmorphism card -->
-    <section class="glass-card">
-      <div class="card-head">
-        <span class="logo-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor"
-               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 14h18M5 14l1.5-6h11L19 14M6 14v3h12v-3" />
-            <path d="M9 8V5h6v3" />
-          </svg>
-        </span>
-        <h1>Welcome back</h1>
-        <p>Secure access for authorized port teams</p>
+  <main class="auth-shell">
+    <section class="auth-story" aria-labelledby="story-title">
+      <a class="brand" href="/" aria-label="PortCargo home">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        <span class="brand-name">PORT<span>CARGO</span></span>
+      </a>
+      <div class="story-copy">
+        <p class="eyebrow"><span></span> PORT OPERATIONS / COST ESTIMATION</p>
+        <h1 id="story-title">A clearer view of every handling job.</h1>
+        <p>Sign in to estimate cargo handling costs or manage your port team’s access.</p>
       </div>
-
-      <!-- Role tabs: two sign-in options -->
-      <div class="role-tabs" role="tablist">
-        <button class="role-tab" data-role="coo" role="tab" aria-selected="false">
-          Admin / COO
-        </button>
-        <button class="role-tab is-active" data-role="officer" role="tab" aria-selected="true">
-          Officer / Executive
-        </button>
+      <div class="story-note">
+        <span class="story-note-mark" aria-hidden="true">↗</span>
+        <div>
+          <strong>Built around the operation</strong>
+          <p>Cargo, labour, equipment, and working time come together in one practical workspace.</p>
+        </div>
       </div>
+      <a class="back-home" href="/">← Back to PortCargo home</a>
+    </section>
 
-      {% if error %}
-      <p class="form-message form-message--error" role="alert">{{ error }}</p>
-      {% elif request.query_params.get('registered') %}
-      <p class="form-message form-message--success" role="status">Account created. You can sign in now.</p>
-      {% endif %}
+    <section class="auth-panel" aria-labelledby="signin-title">
+      <div class="auth-card">
+        <div class="card-heading">
+          <p class="card-kicker">TEAM WORKSPACE</p>
+          <h2 id="signin-title">Welcome back</h2>
+          <p>Use the account details issued by your administrator.</p>
+        </div>
 
-      <form class="auth-form" action="/login" method="post">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
-        <input type="hidden" name="role" id="role-select" value="Officer/Executive" />
-        <label class="field">
-          <span class="label">Username</span>
-          <input type="text" name="username" placeholder="Your assigned username" autocomplete="username" required />
-        </label>
-        <label class="field">
-          <span class="label">Email</span>
-          <input type="email" name="email" placeholder="you@port.gov" autocomplete="email" required />
-        </label>
+        <div class="role-tabs" role="group" aria-label="Choose your account role">
+          <button class="role-tab" type="button" data-role="coo" aria-pressed="false">Admin / COO</button>
+          <button class="role-tab is-active" type="button" data-role="officer" aria-pressed="true">Officer / Executive</button>
+        </div>
 
-        <!-- Employee ID -->
-        <label class="field">
-          <span class="label">Employee ID</span>
-          <input type="text" name="employee_id" placeholder="EMP-00000" autocomplete="off" required />
-        </label>
+        {% if error %}
+        <p class="form-message form-message--error" role="alert">{{ error }}</p>
+        {% elif request.query_params.get('registered') %}
+        <p class="form-message form-message--success" role="status">Account created. You can sign in now.</p>
+        {% endif %}
 
-        <!-- Password -->
-        <label class="field">
-          <span class="label">Password</span>
-          <input type="password" name="password" placeholder="Your password" autocomplete="current-password" required />
-        </label>
-
-        <button type="submit" class="btn-signin">Sign In</button>
-        <p class="form-foot">Accounts are issued by your port administrator.</p>
-        <p class="form-foot"><a href="/">Back to home</a></p>
-      </form>
+        <form class="auth-form" action="/login" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <input type="hidden" name="role" id="role-select" value="Officer/Executive" />
+          <label class="field" for="username">
+            <span>Username</span>
+            <input id="username" type="text" name="username" placeholder="Your assigned username" autocomplete="username" required />
+          </label>
+          <label class="field" for="email">
+            <span>Email address</span>
+            <input id="email" type="email" name="email" placeholder="you@port.gov" autocomplete="email" required />
+          </label>
+          <label class="field" for="employee-id">
+            <span>Employee ID</span>
+            <input id="employee-id" type="text" name="employee_id" placeholder="EMP-00000" autocomplete="off" required />
+          </label>
+          <label class="field" for="password">
+            <span>Password</span>
+            <input id="password" type="password" name="password" placeholder="Your password" autocomplete="current-password" required />
+          </label>
+          <button type="submit" class="btn-signin">Sign in to workspace <span aria-hidden="true">→</span></button>
+          <p class="form-foot">Accounts are issued by your port administrator.</p>
+        </form>
+      </div>
     </section>
   </main>
 
-  <!-- Lightweight script: sync role tabs with the dropdown -->
   <script>
     const tabs = document.querySelectorAll('.role-tab');
     const roleInput = document.getElementById('role-select');
     tabs.forEach((tab) => {
       tab.addEventListener('click', () => {
-        tabs.forEach((t) => {
-          t.classList.remove('is-active');
-          t.setAttribute('aria-selected', 'false');
+        tabs.forEach((item) => {
+          item.classList.remove('is-active');
+          item.setAttribute('aria-pressed', 'false');
         });
         tab.classList.add('is-active');
-        tab.setAttribute('aria-selected', 'true');
-        const value = tab.dataset.role === 'coo' ? 'COO' : 'Officer/Executive';
-        roleInput.value = value;
+        tab.setAttribute('aria-pressed', 'true');
+        roleInput.value = tab.dataset.role === 'coo' ? 'COO' : 'Officer/Executive';
       });
     });
   </script>

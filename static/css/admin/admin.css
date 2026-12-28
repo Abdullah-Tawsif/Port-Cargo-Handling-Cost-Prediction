@@ -1,10 +1,10 @@
 .admin-page .workspace-nav a,
 .admin-page .profile-chip,
-.admin-page .signout-button { font-size: 13px; }
-.admin-page .secure-label { font-size: 11px; }
-.admin-page .page-overline { font-size: 11px; }
-.admin-page .live-status { font-size: 10px; }
-.admin-page .eyebrow-dark { font-size: 11px; }
+.admin-page .signout-button { font-size: 14px; }
+.admin-page .secure-label { font-size: 12px; }
+.admin-page .page-overline { font-size: 12px; }
+.admin-page .live-status { font-size: 11px; }
+.admin-page .eyebrow-dark { font-size: 12px; }
 .admin-page .admin-hero {
   display: block;
   min-height: 0;
@@ -12,55 +12,56 @@
 }
 .admin-page .admin-hero:after { display: none; }
 .admin-page .admin-hero-copy { padding: 40px 46px; }
-.admin-page .admin-hero h1 { font-size: clamp(3rem, 5vw, 4.2rem); }
-.admin-page .admin-hero-copy > p:not(.role-badge) { font-size: 14px; }
-.admin-page .role-badge { font-size: 10px; }
-.admin-page .workspace-button { min-height: 44px; padding: 0 16px; font-size: 12px; }
-.admin-page .stat-heading { font-size: 10px; }
-.admin-page .admin-stat > p { font-size: 12px; }
+.admin-page .admin-hero h1 { font-size: clamp(3.2rem, 5vw, 4.5rem); }
+.admin-page .admin-hero-copy > p:not(.role-badge) { font-size: 16px; }
+.admin-page .role-badge { font-size: 11px; }
+.admin-page .workspace-button { min-height: 47px; padding: 0 17px; font-size: 14px; }
+.admin-page .stat-heading { font-size: 11px; }
+.admin-page .admin-stat > p { font-size: 14px; }
 .admin-page .panel-heading h2,
-.admin-page .side-panel-top h2 { font-size: 21px; }
+.admin-page .side-panel-top h2 { font-size: 23px; }
 .admin-page .panel-link,
-.admin-page .add-person-link { font-size: 12px; }
+.admin-page .add-person-link { font-size: 14px; }
 .admin-page .person-detail strong,
-.admin-page .recent-empty strong { font-size: 13px; }
+.admin-page .recent-empty strong { font-size: 15px; }
 .admin-page .person-detail span,
 .admin-page .recent-empty p,
 .admin-page .side-panel-top > p:not(.eyebrow-dark),
-.admin-page .side-action { font-size: 12px; }
-.admin-page .person-role { font-size: 10px; }
-.admin-page .side-panel-bottom > span { font-size: 9px; }
-.admin-page .side-panel-bottom p { font-size: 11px; }
-.admin-page .management-heading h1 { font-size: clamp(3rem, 5vw, 4rem); }
+.admin-page .side-action { font-size: 14px; }
+.admin-page .person-role { font-size: 11px; }
+.admin-page .side-panel-bottom > span { font-size: 10px; }
+.admin-page .side-panel-bottom p { font-size: 13px; }
+.admin-page .management-heading h1 { font-size: clamp(3.2rem, 5vw, 4.2rem); }
 .admin-page .management-heading > div > p:last-child,
-.admin-page .back-link { font-size: 13px; }
+.admin-page .back-link { font-size: 15px; }
 .admin-page .create-panel h2,
-.admin-page .directory-heading h2 { font-size: 20px; }
+.admin-page .directory-heading h2 { font-size: 22px; }
 .admin-page .panel-intro,
-.admin-page .field > span { font-size: 12px; }
+.admin-page .field > span { font-size: 14px; }
 .admin-page .field input,
-.admin-page .field select { min-height: 43px; font-size: 13px; }
-.admin-page .field small { font-size: 11px; }
-.admin-page .form-role-note > span { font-size: 9px; }
+.admin-page .field select { min-height: 47px; font-size: 15px; }
+.admin-page .field small { font-size: 12px; }
+.admin-page .form-role-note > span { font-size: 10px; }
 .admin-page .form-role-note strong,
-.admin-page .create-submit { font-size: 12px; }
-.admin-page .form-message { font-size: 12px; }
-.admin-page .directory-table th { font-size: 9px; }
-.admin-page .directory-table td { font-size: 11px; }
-.admin-page .directory-person strong { font-size: 12px; }
+.admin-page .create-submit { font-size: 14px; }
+.admin-page .form-message { font-size: 14px; }
+.admin-page .directory-table th { font-size: 11px; }
+.admin-page .directory-table td { font-size: 13px; }
+.admin-page .directory-person strong { font-size: 14px; }
 .admin-page .directory-person small,
-.admin-page .employee-id { font-size: 10px; }
-.admin-page .employee-username { font-size: 11px; }
-.admin-page .directory-empty strong { font-size: 13px; }
+.admin-page .employee-id { font-size: 12px; }
+.admin-page .employee-username { font-size: 13px; }
+.admin-page .directory-empty strong { font-size: 15px; }
 .admin-page .directory-empty p,
 .admin-page .no-search-results,
-.admin-page .directory-footnote { font-size: 11px; }
-.admin-page .workspace-footer { font-size: 10px; }
+.admin-page .directory-footnote { font-size: 13px; }
+.admin-page .workspace-footer { font-size: 12px; }
 
 @media (max-width: 660px) {
   .admin-page .admin-hero-copy { padding: 30px 24px; }
-  .admin-page .admin-hero h1 { font-size: 2.8rem; }
-  .admin-page .workspace-nav a { font-size: 12px; }
-  .admin-page .management-heading h1 { font-size: 2.7rem; }
-  .admin-page .back-link { font-size: 0; }
+  .admin-page .admin-hero h1 { font-size: 2.9rem; }
+  .admin-page .workspace-nav a { font-size: 13px; }
+  .admin-page .profile-chip { font-size: 0; }
+  .admin-page .management-heading h1 { font-size: 2.8rem; }
+  .admin-page .back-link { font-size: 13px; }
 }

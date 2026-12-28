@@ -1,33 +1,33 @@
 .user-page .workspace-nav a,
 .user-page .profile-chip,
-.user-page .signout-button { font-size: 13px; }
-.user-page .secure-label { font-size: 11px; }
-.user-page .page-overline { font-size: 11px; }
-.user-page .eyebrow-dark { font-size: 11px; }
+.user-page .signout-button { font-size: 14px; }
+.user-page .secure-label { font-size: 12px; }
+.user-page .page-overline { font-size: 12px; }
+.user-page .eyebrow-dark { font-size: 12px; }
 .user-page .welcome-panel {
   display: block;
   min-height: 0;
   background: #0b3548;
 }
 .user-page .welcome-copy { padding: 40px 46px; }
-.user-page .welcome-copy h1 { font-size: clamp(3rem, 5vw, 4.2rem); }
-.user-page .welcome-copy > p:not(.role-badge) { font-size: 14px; }
-.user-page .role-badge { font-size: 10px; }
-.user-page .workspace-button { min-height: 44px; padding: 0 16px; font-size: 12px; }
-.user-page .summary-label { font-size: 10px; }
-.user-page .summary-card strong { font-size: 18px; }
-.user-page .summary-foot { font-size: 11px; }
-.user-page .section-title-row h2 { font-size: 23px; }
-.user-page .workspace-date { font-size: 10px; }
-.user-page .empty-kicker { font-size: 9px; }
-.user-page .workspace-empty h3 { font-size: 19px; }
-.user-page .workspace-empty p { font-size: 13px; }
-.user-page .empty-status { font-size: 12px; }
+.user-page .welcome-copy h1 { font-size: clamp(3.2rem, 5vw, 4.5rem); }
+.user-page .welcome-copy > p:not(.role-badge) { font-size: 16px; }
+.user-page .role-badge { font-size: 11px; }
+.user-page .workspace-button { min-height: 47px; padding: 0 17px; font-size: 14px; }
+.user-page .summary-label { font-size: 11px; }
+.user-page .summary-card strong { font-size: 20px; }
+.user-page .summary-foot { font-size: 13px; }
+.user-page .section-title-row h2 { font-size: 26px; }
+.user-page .workspace-date { font-size: 11px; }
+.user-page .empty-kicker { font-size: 10px; }
+.user-page .workspace-empty h3 { font-size: 21px; }
+.user-page .workspace-empty p { font-size: 15px; }
+.user-page .empty-status { font-size: 13px; }
 .user-page .employee-footnote,
 .user-page .employee-footnote p,
 .user-page .workspace-footer { font-size: 11px; }
 .user-page .estimate-link { text-decoration: none; }
-.user-page .estimate-link span { font-size: 17px; }
+.user-page .estimate-link span { font-size: 18px; }
 
 .estimator-main { padding-top: 31px; }
 .estimator-intro {
@@ -51,16 +51,32 @@
   font-size: 15px;
   line-height: 1.65;
 }
-.estimator-notice {
-  margin-top: 20px;
-  padding: 12px 14px;
-  border-left: 3px solid #85d9c8;
-  color: #e4f2ee;
-  background: rgba(255,255,255,.08);
-  font-size: 13px;
-  line-height: 1.55;
+.estimator-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+  gap: 20px;
+  align-items: start;
 }
 .prediction-form { display: grid; gap: 16px; }
+.estimate-panel {
+  position: sticky;
+  top: 24px;
+  padding: 24px;
+  border: 1px solid #dfe9e5;
+  background: #fff;
+  box-shadow: 0 14px 35px rgba(27,65,68,.06);
+}
+.estimate-panel-kicker { margin: 0 0 9px; color: #438d84; font-size: 11px; font-weight: 800; letter-spacing: .13em; }
+.estimate-panel h2 { margin: 0; color: #193d4a; font-family: "Manrope", sans-serif; font-size: 24px; letter-spacing: -.04em; }
+.estimate-panel-copy { margin: 10px 0 19px; color: #687e86; font-size: 14px; line-height: 1.65; }
+.estimate-output { display: grid; gap: 7px; padding: 18px; border-left: 3px solid #84cbbb; background: #f0f7f4; }
+.estimate-output > span { color: #657b81; font-size: 13px; }
+.estimate-output strong { color: #78908f; font-family: "Manrope", sans-serif; font-size: clamp(21px, 2.4vw, 28px); letter-spacing: -.035em; }
+.estimate-output--ready strong { color: #176f66; }
+.estimate-feedback { margin: 14px 0 0; color: #54726e; font-size: 13px; line-height: 1.6; }
+.estimate-feedback--error { color: #9a403b; }
+.estimate-panel-foot { display: flex; align-items: center; gap: 8px; margin-top: 22px; padding-top: 15px; border-top: 1px solid #e8efec; color: #71847f; font-size: 12px; }
+.estimate-status-dot { width: 7px; height: 7px; border-radius: 50%; background: #48a88f; box-shadow: 0 0 0 4px rgba(72,168,143,.12); }
 .prediction-section {
   min-width: 0;
   margin: 0;
@@ -90,7 +106,7 @@
 }
 .prediction-grid--four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .user-page .field { min-width: 0; }
-.user-page .field > span { color: #536b76; font-size: 12px; }
+.user-page .field > span { color: #536b76; font-size: 14px; }
 .user-page .field input,
 .user-page .field select {
   width: 100%;
@@ -102,7 +118,7 @@
   color: #294653;
   background: #fbfcfc;
   font: inherit;
-  font-size: 14px;
+  font-size: 16px;
 }
 .user-page .field input:focus,
 .user-page .field select:focus {
@@ -115,7 +131,7 @@
   background: #f0f3f2;
   cursor: not-allowed;
 }
-.user-page .field small { color: #778a91; font-size: 11px; }
+.user-page .field small { color: #778a91; font-size: 12px; }
 .prediction-actions {
   display: flex;
   align-items: center;
@@ -123,30 +139,35 @@
   gap: 16px;
   padding: 8px 0 16px;
 }
-.prediction-actions .back-link { margin: 0; font-size: 13px; }
+.prediction-actions .back-link { margin: 0; font-size: 14px; }
 .estimate-submit {
   min-height: 46px;
   padding: 0 18px;
   border: 0;
   color: #fff;
-  background: #7d9695;
+  background: #1d7b70;
   font: inherit;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
-  cursor: not-allowed;
+  cursor: pointer;
 }
-.user-page .workspace-footer { font-size: 10px; }
+.user-page .workspace-footer { font-size: 12px; }
 
 @media (max-width: 900px) {
   .prediction-grid--four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .estimator-layout { grid-template-columns: minmax(0, 1fr) minmax(250px, 300px); gap: 14px; }
 }
 @media (max-width: 660px) {
   .user-page .welcome-copy { padding: 30px 24px; }
-  .user-page .welcome-copy h1 { font-size: 2.8rem; }
-  .user-page .workspace-nav a { font-size: 12px; }
+  .user-page .welcome-copy h1 { font-size: 2.9rem; }
+  .user-page .workspace-nav a { font-size: 13px; }
+  .user-page .profile-chip { font-size: 0; }
   .estimator-intro { padding: 24px 20px; }
   .estimator-intro h1 { font-size: 2.5rem; }
   .estimator-intro > p:not(.role-badge) { font-size: 14px; }
+  .estimator-layout { grid-template-columns: 1fr; }
+  .estimate-panel { position: static; order: -1; padding: 19px; }
+  .estimate-panel h2 { font-size: 22px; }
   .prediction-section { padding: 18px 14px; }
   .prediction-grid,
   .prediction-grid--four { grid-template-columns: 1fr; gap: 13px; }
