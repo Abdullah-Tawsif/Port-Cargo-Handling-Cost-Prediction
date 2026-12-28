@@ -3,205 +3,192 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#f5f8f7" />
+  <meta name="theme-color" content="#0b0f0e" />
   <title>PortCargo — Clearer cargo handling costs</title>
   <link rel="stylesheet" href="{{ url_for('static', path='css/home/index.css') }}" />
 </head>
 <body>
-  <header class="site-header">
-    <a class="brand" href="/" aria-label="PortCargo home">
-      <span class="brand-mark" aria-hidden="true">P</span>
-      <span class="brand-name">PORT<span>CARGO</span></span>
-    </a>
-    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open navigation">
-      <span></span><span></span><span></span>
-    </button>
-    <nav class="site-nav" id="site-nav" aria-label="Main navigation">
-      <a href="#how-it-works">How it works</a>
-      <a href="#platform">Platform</a>
-      <a href="#benefits">Benefits</a>
-      <a href="#port-gallery">Port gallery</a>
-      <a class="nav-login" href="/login">Team sign in <span aria-hidden="true">↗</span></a>
-    </nav>
-  </header>
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="PortCargo home">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        <span class="brand-name">PORT<span>CARGO</span></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open navigation">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+        <a class="nav-link" href="#how-it-works">How it works</a>
+        <a class="nav-link" href="#platform">Platform</a>
+        <a class="nav-link" href="#port-gallery">Gallery</a>
+        <a class="nav-login" href="/login">Team sign in <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
 
-  <main>
-    <section class="operations-hero" id="operations">
-      <div class="hero-intro">
-        <p class="eyebrow"><span class="live-dot"></span> PORT OPERATIONS / COST ESTIMATION</p>
-        <h1>Loading and unloading,<br /><span>with a clearer cost.</span></h1>
-        <p class="hero-subtitle">A practical workspace for estimating cargo handling costs from the details of each port operation.</p>
-        <a href="/login" class="btn btn-primary">Open your workspace <span aria-hidden="true">→</span></a>
-      </div>
-
-      <div class="operation-grid" aria-label="Port cargo operations">
-        <article class="operation-card">
-          <img
-            src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Port_of_Valencia%2C_August_2026.jpg/1920px-Port_of_Valencia%2C_August_2026.jpg?utm_source=commons.wikimedia.org&amp;utm_campaign=imageinfo&amp;utm_content=thumbnail"
-            alt="Aerial view of the Port of Valencia"
-            fetchpriority="high"
-          />
-          <div class="operation-card-copy">
-            <span class="operation-index">01 / LOADING</span>
-            <h2>Move cargo on board.</h2>
-            <p>Capture cargo, labour, equipment, and operating time for loading work.</p>
+    <main>
+      <section class="hero" id="operations">
+        <div class="hero-copy reveal">
+          <p class="eyebrow"><span class="live-dot"></span> CARGO HANDLING / COST ESTIMATION</p>
+          <h1>Every lift, every hour,<br /><span class="accent">one clear cost.</span></h1>
+          <p class="hero-sub">PortCargo turns the details of a port operation — cargo, labour, machinery, hours — into a reliable handling-cost estimate.</p>
+          <div class="hero-actions">
+            <a href="/login" class="btn-primary">Open your workspace <span class="arrow" aria-hidden="true">→</span></a>
+            <a href="#how-it-works" class="btn-ghost">See how it works</a>
           </div>
-          <p class="photo-credit">
-            <a href="https://commons.wikimedia.org/wiki/File:Port_of_Valencia,_August_2026.jpg" target="_blank" rel="noopener noreferrer">Photo: Drunk un Tbilisi</a>
-            <span>·</span>
-            <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
-          </p>
-        </article>
-        <article class="operation-card">
-          <img
-            src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Am_Sandauhafen%2C_Nordic_Odyssey%2C_WPAhoi%2C_Hamburg_%28P1080535%29.jpg/1920px-Am_Sandauhafen%2C_Nordic_Odyssey%2C_WPAhoi%2C_Hamburg_%28P1080535%29.jpg?utm_source=commons.wikimedia.org&amp;utm_campaign=imageinfo&amp;utm_content=thumbnail"
-            alt="Cargo vessel alongside at the port of Hamburg"
-            fetchpriority="high"
-          />
-          <div class="operation-card-copy">
-            <span class="operation-index">02 / UNLOADING</span>
-            <h2>Bring cargo ashore.</h2>
-            <p>Estimate the resources and duration needed to unload cargo safely and efficiently.</p>
-          </div>
-          <p class="photo-credit">
-            <a href="https://commons.wikimedia.org/wiki/File:Am_Sandauhafen,_Nordic_Odyssey,_WPAhoi,_Hamburg_(P1080535).jpg" target="_blank" rel="noopener noreferrer">Photo: Matti Blume</a>
-            <span>·</span>
-            <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
-          </p>
-        </article>
-      </div>
-      <a class="hero-scroll" href="#how-it-works"><span></span> Explore the workflow</a>
-    </section>
-
-    <section class="workflow section-wrap" id="how-it-works">
-      <div class="section-heading">
-        <p class="eyebrow eyebrow-dark">FROM OPERATION DETAILS TO AN ESTIMATE</p>
-        <h2>A straightforward workflow<br />for every handling job.</h2>
-        <p>Give the model the operational context it needs, then review the estimated handling cost beside your inputs.</p>
-      </div>
-      <div class="workflow-steps">
-        <article class="workflow-step">
-          <span class="step-number">01</span>
-          <h3>Describe the operation</h3>
-          <p>Select cargo and handling details, then enter labour, machinery, hours, and fuel information.</p>
-        </article>
-        <article class="workflow-step">
-          <span class="step-number">02</span>
-          <h3>Submit to the model</h3>
-          <p>The saved prediction pipeline encodes categories and applies learned preprocessing to operation inputs.</p>
-        </article>
-        <article class="workflow-step">
-          <span class="step-number">03</span>
-          <h3>Review the cost</h3>
-          <p>See the estimated total in BDT alongside the details used to create it.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="platform" id="platform">
-      <div class="platform-inner section-wrap">
-        <div class="platform-copy">
-          <p class="eyebrow eyebrow-dark">WHAT PORTCARGO DOES</p>
-          <h2>One place to turn port activity into a useful estimate.</h2>
-          <p>PortCargo helps authorized operations officers prepare a handling-cost estimate from the cargo, people, equipment, and operating conditions they enter. Company leadership manages team access in a separate workspace.</p>
-          <a href="/login" class="text-link">Sign in to get started <span aria-hidden="true">→</span></a>
+          <dl class="hero-stats">
+            <div class="stat">
+              <dt>Inputs</dt>
+              <dd>Cargo, labour, machinery, hours &amp; fuel — one form.</dd>
+            </div>
+            <div class="stat">
+              <dt>Estimate</dt>
+              <dd>A trained model returns the total handling cost in BDT.</dd>
+            </div>
+            <div class="stat">
+              <dt>Access</dt>
+              <dd>Role-based workspaces for officers and administrators.</dd>
+            </div>
+          </dl>
         </div>
-        <div class="platform-details">
-          <article>
-            <span class="detail-mark">A</span>
-            <div><h3>Operational inputs</h3><p>Keep cargo type, quantity and unit, handling method, labour, machinery, hours, and fuel together.</p></div>
-          </article>
-          <article>
-            <span class="detail-mark">B</span>
-            <div><h3>Model-based estimate</h3><p>Use the best-performing trained pipeline to estimate total handling cost from submitted details.</p></div>
-          </article>
-          <article>
-            <span class="detail-mark">C</span>
-            <div><h3>Role-based workspaces</h3><p>Give officers an estimator and administrators the tools to provision employee accounts.</p></div>
-          </article>
-        </div>
-      </div>
-    </section>
 
-    <section class="benefits section-wrap" id="benefits">
-      <div class="section-heading">
-        <p class="eyebrow eyebrow-dark">WHY TEAMS USE PORTCARGO</p>
-        <h2>Useful estimates.<br />Less scattered work.</h2>
-      </div>
-      <div class="benefit-grid">
-        <article class="benefit-card">
-          <span class="benefit-icon" aria-hidden="true">01</span>
-          <h3>Consistent inputs</h3>
-          <p>Use one structured form for the operational details behind an estimate.</p>
-        </article>
-        <article class="benefit-card">
-          <span class="benefit-icon" aria-hidden="true">02</span>
-          <h3>Faster cost planning</h3>
-          <p>Get a quick BDT estimate without manually encoding categories or preparing the data first.</p>
-        </article>
-        <article class="benefit-card">
-          <span class="benefit-icon" aria-hidden="true">03</span>
-          <h3>Clearer team access</h3>
-          <p>Keep officer estimation and administrator account management in role-specific workspaces.</p>
-        </article>
-        <article class="benefit-card">
-          <span class="benefit-icon" aria-hidden="true">04</span>
-          <h3>A useful starting point</h3>
-          <p>Support operational planning with a model estimate that teams can review alongside job details.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="gallery" id="port-gallery" aria-labelledby="gallery-title">
-      <div class="gallery-inner section-wrap">
-        <div class="gallery-heading">
-          <div>
-            <p class="eyebrow eyebrow-dark">AROUND THE PORT</p>
-            <h2 id="gallery-title">People and equipment<br />keep cargo moving.</h2>
+        <div class="hero-visual reveal delay-2">
+          <figure class="hero-frame">
+            <img
+              src="https://images.pexels.com/photos/6572432/pexels-photo-6572432.jpeg?auto=compress&cs=tinysrgb&h=650&w=940"
+              alt="Drone view of cargo containers loaded on a ship beside lifting cranes"
+              fetchpriority="high"
+            />
+          </figure>
+          <div class="float-chip chip-cost" aria-hidden="true">
+            <span class="chip-label">Estimated handling cost</span>
+            <span class="chip-value" data-count="184600" data-prefix="৳ ">৳ 0</span>
+            <span class="chip-meta">Loading · 2 cranes · 320 t</span>
           </div>
-          <div class="gallery-controls">
-            <button type="button" class="gallery-arrow" data-slide-step="-1" aria-label="Previous port photo">←</button>
-            <button type="button" class="gallery-arrow" data-slide-step="1" aria-label="Next port photo">→</button>
+          <div class="float-chip chip-status" aria-hidden="true">
+            <span class="chip-dot"></span>
+            <span>Model ready</span>
           </div>
         </div>
-        <div class="gallery-frame">
-          <img
-            class="gallery-image"
-            data-gallery-image
-            src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Dawn_at_the_commercial_port_of_Cartagena_de_Indias%2C_Bol%C3%ADvar%2C_Colombia.jpg/1920px-Dawn_at_the_commercial_port_of_Cartagena_de_Indias%2C_Bol%C3%ADvar%2C_Colombia.jpg?utm_source=commons.wikimedia.org&amp;utm_campaign=imageinfo&amp;utm_content=thumbnail"
-            alt="Dawn at the commercial port of Cartagena de Indias"
-            loading="lazy"
-          />
-          <div class="gallery-caption" aria-live="polite">
-            <span class="gallery-count" data-gallery-count>01 / 04</span>
-            <h3 data-gallery-title>Port at first light</h3>
-            <p data-gallery-description>A wide view of port operations starting the day.</p>
-            <p class="gallery-credit">
-              <a data-gallery-author href="https://commons.wikimedia.org/wiki/File:Dawn_at_the_commercial_port_of_Cartagena_de_Indias,_Bol%C3%ADvar,_Colombia.jpg" target="_blank" rel="noopener noreferrer">Photo: Reduvida3</a>
-              <span>·</span>
-              <a data-gallery-license href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
-            </p>
+
+        <a class="hero-scroll" href="#how-it-works"><span class="scroll-line" aria-hidden="true"></span> Explore the workflow</a>
+      </section>
+
+      <section class="workflow" id="how-it-works">
+        <div class="section-inner">
+          <div class="section-heading reveal">
+            <p class="eyebrow eyebrow-dark">HOW IT WORKS</p>
+            <h2>From operation details to an estimate,<br />in three steps.</h2>
+          </div>
+          <ol class="workflow-steps">
+            <li class="workflow-step reveal">
+              <span class="step-number">01</span>
+              <h3>Describe the operation</h3>
+              <p>Select cargo and handling details, then enter labour, machinery, hours, and fuel information.</p>
+            </li>
+            <li class="workflow-step reveal delay-1">
+              <span class="step-number">02</span>
+              <h3>Submit to the model</h3>
+              <p>The saved prediction pipeline encodes categories and applies learned preprocessing to your inputs.</p>
+            </li>
+            <li class="workflow-step reveal delay-2">
+              <span class="step-number">03</span>
+              <h3>Review the cost</h3>
+              <p>See the estimated total in BDT alongside the details you used to create it.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="platform" id="platform">
+        <div class="section-inner">
+          <div class="platform-copy reveal">
+            <p class="eyebrow eyebrow-dark">WHAT PORTCARGO DOES</p>
+            <h2>One place to turn port activity into a useful estimate.</h2>
+            <p>PortCargo helps authorized operations officers prepare a handling-cost estimate from the cargo, people, equipment, and operating conditions they enter. Company leadership manages team access in a separate workspace.</p>
+            <a href="/login" class="text-link">Sign in to get started <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="platform-details">
+            <article class="reveal">
+              <span class="detail-mark" aria-hidden="true">A</span>
+              <div>
+                <h3>Operational inputs</h3>
+                <p>Cargo type, quantity and unit, handling method, labour, machinery, hours, and fuel — kept together.</p>
+              </div>
+            </article>
+            <article class="reveal delay-1">
+              <span class="detail-mark" aria-hidden="true">B</span>
+              <div>
+                <h3>Model-based estimate</h3>
+                <p>The best-performing trained pipeline estimates total handling cost from the submitted details.</p>
+              </div>
+            </article>
+            <article class="reveal delay-2">
+              <span class="detail-mark" aria-hidden="true">C</span>
+              <div>
+                <h3>Role-based workspaces</h3>
+                <p>Officers get the estimator; administrators get the tools to provision employee accounts.</p>
+              </div>
+            </article>
           </div>
         </div>
-        <div class="gallery-dots" role="group" aria-label="Choose a port photo">
-          <button type="button" class="gallery-dot is-current" data-slide-index="0" aria-label="Show photo 1" aria-current="true"></button>
-          <button type="button" class="gallery-dot" data-slide-index="1" aria-label="Show photo 2"></button>
-          <button type="button" class="gallery-dot" data-slide-index="2" aria-label="Show photo 3"></button>
-          <button type="button" class="gallery-dot" data-slide-index="3" aria-label="Show photo 4"></button>
+      </section>
+
+      <section class="gallery" id="port-gallery" aria-labelledby="gallery-title">
+        <div class="section-inner">
+          <div class="gallery-heading">
+            <div class="reveal">
+              <p class="eyebrow eyebrow-dark">AROUND THE PORT</p>
+              <h2 id="gallery-title">People and equipment<br />keep cargo moving.</h2>
+            </div>
+            <div class="gallery-controls reveal delay-1">
+              <button type="button" class="gallery-arrow" data-slide-step="-1" aria-label="Previous port photo">←</button>
+              <button type="button" class="gallery-arrow" data-slide-step="1" aria-label="Next port photo">→</button>
+            </div>
+          </div>
+          <div class="gallery-frame reveal">
+            <img
+              class="gallery-image"
+              data-gallery-image
+              src="https://images.pexels.com/photos/3840447/pexels-photo-3840447.jpeg?auto=compress&cs=tinysrgb&h=650&w=940"
+              alt="Container ship loading at a busy container terminal"
+              loading="lazy"
+            />
+            <div class="gallery-shade" aria-hidden="true"></div>
+            <div class="gallery-caption" aria-live="polite">
+              <span class="gallery-count" data-gallery-count>01 / 04</span>
+              <h3 data-gallery-title>Terminal at work</h3>
+              <p data-gallery-description>A container vessel berthed among the cranes.</p>
+              <p class="gallery-credit">
+                <a data-gallery-author href="https://www.pexels.com/photo/3840447/" target="_blank" rel="noopener noreferrer">Photo: Tom Fisk</a>
+                <span>·</span>
+                <a data-gallery-license href="https://www.pexels.com/license/" target="_blank" rel="noopener noreferrer">Pexels License</a>
+              </p>
+            </div>
+          </div>
+          <div class="gallery-dots" role="group" aria-label="Choose a port photo">
+            <button type="button" class="gallery-dot is-current" data-slide-index="0" aria-label="Show photo 1" aria-current="true"></button>
+            <button type="button" class="gallery-dot" data-slide-index="1" aria-label="Show photo 2"></button>
+            <button type="button" class="gallery-dot" data-slide-index="2" aria-label="Show photo 3"></button>
+            <button type="button" class="gallery-dot" data-slide-index="3" aria-label="Show photo 4"></button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <a class="brand brand-footer" href="/" aria-label="PortCargo home">
+          <span class="brand-mark" aria-hidden="true">P</span>
+          <span class="brand-name">PORT<span>CARGO</span></span>
+        </a>
+        <p class="footer-tag">Clearer cargo handling cost estimates for port teams.</p>
+        <div class="footer-right">
+          <a href="/login">Team sign in <span aria-hidden="true">↗</span></a>
+          <span class="copyright">© 2026 PortCargo Estimator</span>
         </div>
       </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <a class="brand brand-footer" href="/" aria-label="PortCargo home">
-      <span class="brand-mark" aria-hidden="true">P</span>
-      <span class="brand-name">PORT<span>CARGO</span></span>
-    </a>
-    <p>Clearer cargo handling cost estimates for port teams.</p>
-    <a href="/login">Team sign in <span aria-hidden="true">↗</span></a>
-    <span class="copyright">© 2026 PortCargo Estimator</span>
-  </footer>
+    </footer>
+  </div>
 
   <script>
     const menuToggle = document.querySelector('.menu-toggle');
@@ -222,44 +209,36 @@
 
     const gallerySlides = [
       {
-        src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Dawn_at_the_commercial_port_of_Cartagena_de_Indias%2C_Bol%C3%ADvar%2C_Colombia.jpg/1920px-Dawn_at_the_commercial_port_of_Cartagena_de_Indias%2C_Bol%C3%ADvar%2C_Colombia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
-        alt: 'Dawn at the commercial port of Cartagena de Indias',
-        title: 'Port at first light',
-        description: 'A wide view of port operations starting the day.',
-        author: 'Photo: Reduvida3',
-        file: 'https://commons.wikimedia.org/wiki/File:Dawn_at_the_commercial_port_of_Cartagena_de_Indias,_Bol%C3%ADvar,_Colombia.jpg',
-        license: 'CC BY-SA 4.0',
-        licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/'
+        src: 'https://images.pexels.com/photos/3840447/pexels-photo-3840447.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+        alt: 'Container ship loading at a busy container terminal',
+        title: 'Terminal at work',
+        description: 'A container vessel berthed among the cranes.',
+        author: 'Photo: Tom Fisk',
+        link: 'https://www.pexels.com/photo/3840447/'
       },
       {
-        src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Aerial_photograph_of_a_cargo_ship.jpg/1920px-Aerial_photograph_of_a_cargo_ship.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
-        alt: 'Aerial photograph of a cargo ship off the coast of Venezuela',
-        title: 'Cargo underway',
-        description: 'A cargo vessel seen from above in the Caribbean Sea.',
-        author: 'Photo: Wilfredo Rodríguez',
-        file: 'https://commons.wikimedia.org/wiki/File:Aerial_photograph_of_a_cargo_ship.jpg',
-        license: 'CC BY-SA 3.0',
-        licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/'
+        src: 'https://images.pexels.com/photos/10726228/pexels-photo-10726228.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+        alt: 'Overhead view of a busy container port in Hong Kong',
+        title: 'The yard from above',
+        description: 'Rows of containers waiting for their next move.',
+        author: 'Photo: SimplyArt4794',
+        link: 'https://www.pexels.com/photo/10726228/'
       },
       {
-        src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Am_Sandauhafen%2C_Nordic_Odyssey%2C_WPAhoi%2C_Hamburg_%28P1080535%29.jpg/1920px-Am_Sandauhafen%2C_Nordic_Odyssey%2C_WPAhoi%2C_Hamburg_%28P1080535%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
-        alt: 'Nordic Odyssey alongside at Hansaport in Hamburg',
-        title: 'Alongside at Hamburg',
-        description: 'A working vessel moored at the Hansaport terminal.',
-        author: 'Photo: Matti Blume',
-        file: 'https://commons.wikimedia.org/wiki/File:Am_Sandauhafen,_Nordic_Odyssey,_WPAhoi,_Hamburg_(P1080535).jpg',
-        license: 'CC BY-SA 4.0',
-        licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/'
+        src: 'https://images.pexels.com/photos/262353/pexels-photo-262353.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+        alt: 'A large cargo ship loaded with containers at sunset',
+        title: 'Underway at dusk',
+        description: 'A loaded vessel crossing calm water at sunset.',
+        author: 'Photo: Pixabay',
+        link: 'https://www.pexels.com/photo/262353/'
       },
       {
-        src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Basque_harbour_crane_Pasaia_Guipuscoa.jpg/1920px-Basque_harbour_crane_Pasaia_Guipuscoa.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
-        alt: 'Harbour crane at Pasaia in Gipuzkoa',
-        title: 'A crane at the quay',
-        description: 'Port equipment ready to move cargo between ship and shore.',
-        author: 'Photo: Gorkaazk',
-        file: 'https://commons.wikimedia.org/wiki/File:Basque_harbour_crane_Pasaia_Guipuscoa.jpg',
-        license: 'CC BY 3.0',
-        licenseUrl: 'https://creativecommons.org/licenses/by/3.0/'
+        src: 'https://images.pexels.com/photos/21234960/pexels-photo-21234960.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+        alt: 'Container ships moored at a terminal in Hamburg in the evening',
+        title: 'Evening at the quay',
+        description: 'Ships resting alongside after a day of loading.',
+        author: 'Photo: Wolfgang Weiser',
+        link: 'https://www.pexels.com/photo/21234960/'
       }
     ];
     const galleryImage = document.querySelector('[data-gallery-image]');
@@ -269,20 +248,26 @@
     const galleryAuthor = document.querySelector('[data-gallery-author]');
     const galleryLicense = document.querySelector('[data-gallery-license]');
     const galleryDots = Array.from(document.querySelectorAll('[data-slide-index]'));
+    const galleryFrame = document.querySelector('.gallery-frame');
     let activeSlide = 0;
 
     function showSlide(index) {
       activeSlide = (index + gallerySlides.length) % gallerySlides.length;
       const slide = gallerySlides[activeSlide];
-      galleryImage.src = slide.src;
-      galleryImage.alt = slide.alt;
+      galleryImage.classList.add('is-switching');
+      setTimeout(() => {
+        galleryImage.src = slide.src;
+        galleryImage.alt = slide.alt;
+        galleryImage.onload = () => galleryImage.classList.remove('is-switching');
+        if (galleryImage.complete) galleryImage.classList.remove('is-switching');
+      }, 180);
       galleryCount.textContent = `${String(activeSlide + 1).padStart(2, '0')} / ${String(gallerySlides.length).padStart(2, '0')}`;
       galleryTitle.textContent = slide.title;
       galleryDescription.textContent = slide.description;
       galleryAuthor.textContent = slide.author;
-      galleryAuthor.href = slide.file;
-      galleryLicense.textContent = slide.license;
-      galleryLicense.href = slide.licenseUrl;
+      galleryAuthor.href = slide.link;
+      galleryLicense.href = 'https://www.pexels.com/license/';
+      galleryLicense.textContent = 'Pexels License';
       galleryDots.forEach((dot, dotIndex) => {
         const isCurrent = dotIndex === activeSlide;
         dot.classList.toggle('is-current', isCurrent);
@@ -297,6 +282,42 @@
     galleryDots.forEach((dot) => {
       dot.addEventListener('click', () => showSlide(Number(dot.dataset.slideIndex)));
     });
+
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+
+    const header = document.querySelector('.site-header');
+    window.addEventListener('scroll', () => {
+      header.classList.toggle('is-scrolled', window.scrollY > 12);
+    }, { passive: true });
+
+    const counter = document.querySelector('[data-count]');
+    const counterObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        counterObserver.unobserve(entry.target);
+        const target = Number(entry.target.dataset.count);
+        const prefix = entry.target.dataset.prefix || '';
+        const duration = 1400;
+        const start = performance.now();
+        function tick(now) {
+          const progress = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const value = Math.round(target * eased);
+          entry.target.textContent = prefix + value.toLocaleString('en-US');
+          if (progress < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      });
+    }, { threshold: 0.4 });
+    counterObserver.observe(counter);
   </script>
 </body>
 </html>
