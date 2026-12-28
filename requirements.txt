@@ -7,4 +7,4 @@ python-multipart
 itsdangerous
 joblib
 pandas
-scikit-learn
+scikit-learn==1.9.1
