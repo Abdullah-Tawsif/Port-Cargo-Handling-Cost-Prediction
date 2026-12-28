@@ -59,14 +59,13 @@
               fetchpriority="high"
             />
           </figure>
-          <div class="float-chip chip-cost" aria-hidden="true">
-            <span class="chip-label">Estimated handling cost</span>
-            <span class="chip-value" data-count="184600" data-prefix="৳ ">৳ 0</span>
-            <span class="chip-meta">Loading · 2 cranes · 320 t</span>
-          </div>
           <div class="float-chip chip-status" aria-hidden="true">
             <span class="chip-dot"></span>
             <span>Model ready</span>
+          </div>
+          <div class="float-chip chip-note" aria-hidden="true">
+            <span class="chip-note-title">Live estimate</span>
+            <span class="chip-note-sub">Cargo · labour · machinery · hours</span>
           </div>
         </div>
 
@@ -146,23 +145,25 @@
             </div>
           </div>
           <div class="gallery-frame reveal">
-            <img
-              class="gallery-image"
-              data-gallery-image
-              src="https://images.pexels.com/photos/3840447/pexels-photo-3840447.jpeg?auto=compress&cs=tinysrgb&h=650&w=940"
-              alt="Container ship loading at a busy container terminal"
-              loading="lazy"
-            />
-            <div class="gallery-shade" aria-hidden="true"></div>
-            <div class="gallery-caption" aria-live="polite">
-              <span class="gallery-count" data-gallery-count>01 / 04</span>
-              <h3 data-gallery-title>Terminal at work</h3>
-              <p data-gallery-description>A container vessel berthed among the cranes.</p>
-              <p class="gallery-credit">
-                <a data-gallery-author href="https://www.pexels.com/photo/3840447/" target="_blank" rel="noopener noreferrer">Photo: Tom Fisk</a>
-                <span>·</span>
-                <a data-gallery-license href="https://www.pexels.com/license/" target="_blank" rel="noopener noreferrer">Pexels License</a>
-              </p>
+            <div class="gallery-frame-inner">
+              <img
+                class="gallery-image"
+                data-gallery-image
+                src="https://images.pexels.com/photos/3840447/pexels-photo-3840447.jpeg?auto=compress&cs=tinysrgb&h=650&w=940"
+                alt="Container ship loading at a busy container terminal"
+                loading="lazy"
+              />
+              <div class="gallery-shade" aria-hidden="true"></div>
+              <div class="gallery-caption" aria-live="polite">
+                <span class="gallery-count" data-gallery-count>01 / 04</span>
+                <h3 data-gallery-title>Terminal at work</h3>
+                <p data-gallery-description>A container vessel berthed among the cranes.</p>
+                <p class="gallery-credit">
+                  <a data-gallery-author href="https://www.pexels.com/photo/3840447/" target="_blank" rel="noopener noreferrer">Photo: Tom Fisk</a>
+                  <span>·</span>
+                  <a data-gallery-license href="https://www.pexels.com/license/" target="_blank" rel="noopener noreferrer">Pexels License</a>
+                </p>
+              </div>
             </div>
           </div>
           <div class="gallery-dots" role="group" aria-label="Choose a port photo">
@@ -189,6 +190,7 @@
       </div>
     </footer>
   </div>
+
 
   <script>
     const menuToggle = document.querySelector('.menu-toggle');
@@ -248,7 +250,6 @@
     const galleryAuthor = document.querySelector('[data-gallery-author]');
     const galleryLicense = document.querySelector('[data-gallery-license]');
     const galleryDots = Array.from(document.querySelectorAll('[data-slide-index]'));
-    const galleryFrame = document.querySelector('.gallery-frame');
     let activeSlide = 0;
 
     function showSlide(index) {
@@ -298,26 +299,6 @@
       header.classList.toggle('is-scrolled', window.scrollY > 12);
     }, { passive: true });
 
-    const counter = document.querySelector('[data-count]');
-    const counterObserver = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        counterObserver.unobserve(entry.target);
-        const target = Number(entry.target.dataset.count);
-        const prefix = entry.target.dataset.prefix || '';
-        const duration = 1400;
-        const start = performance.now();
-        function tick(now) {
-          const progress = Math.min((now - start) / duration, 1);
-          const eased = 1 - Math.pow(1 - progress, 3);
-          const value = Math.round(target * eased);
-          entry.target.textContent = prefix + value.toLocaleString('en-US');
-          if (progress < 1) requestAnimationFrame(tick);
-        }
-        requestAnimationFrame(tick);
-      });
-    }, { threshold: 0.4 });
-    counterObserver.observe(counter);
   </script>
 </body>
 </html>
