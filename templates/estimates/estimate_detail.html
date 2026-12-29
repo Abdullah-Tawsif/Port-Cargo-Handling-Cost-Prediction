@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ estimate.estimate_id }} — PortCargo</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='css/shared/workspace.css') }}" />
+  {% if is_admin %}<link rel="stylesheet" href="{{ url_for('static', path='css/admin/admin.css') }}" />{% else %}<link rel="stylesheet" href="{{ url_for('static', path='css/user/user.css') }}" />{% endif %}
+</head>
+<body class="workspace-page {% if is_admin %}admin-page{% else %}user-page{% endif %} estimate-detail-page">
+  <header class="workspace-topbar">
+    <a class="brand" href="/" aria-label="PortCargo home"><span class="brand-mark">P</span><span class="brand-name">PORT<span>CARGO</span></span></a>
+    <div class="topbar-right">
+      <span class="secure-label"><span></span> Secure workspace</span><span class="topbar-divider"></span>
+      <details class="workspace-menu">
+        <summary aria-label="Open dashboard menu">
+          <span class="avatar {% if is_admin %}avatar--dark{% endif %}">{{ user.full_name[0]|upper }}</span>
+          <span class="menu-user">{{ user.full_name }}<small>{% if is_admin %}COO workspace{% else %}Officer workspace{% endif %}</small></span>
+          <span class="menu-chevron" aria-hidden="true">⌄</span>
+        </summary>
+        <div class="workspace-menu-panel">
+          {% if is_admin %}
+          <a href="/admin">Overview</a><a href="/admin/estimates" aria-current="page">Estimate reviews</a><a href="/admin/users">User management</a>
+          {% else %}
+          <a href="/dashboard">Overview</a><a href="/predict-cost">New estimate</a><a href="/estimates" aria-current="page">Estimate history</a>
+          {% endif %}
+          <form action="/logout" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><button class="signout-button" type="submit">Sign out <span aria-hidden="true">↗</span></button></form>
+        </div>
+      </details>
+    </div>
+  </header>
+  <main class="workspace-main estimate-detail-main">
+    <div class="page-overline"><span class="overline-line"></span>{% if is_admin %}LEADERSHIP / REVIEW ESTIMATE{% else %}OPERATIONS / ESTIMATE DETAIL{% endif %}</div>
+    {% if error %}<p class="form-message form-message--error" role="alert">{{ error }}</p>{% endif %}
+    <section class="detail-hero">
+      <div>
+        <p class="eyebrow-dark">ESTIMATE RECORD · {{ estimate.created_at.strftime('%B %d, %Y') }}</p>
+        <h1>{{ estimate.estimate_id }}</h1>
+        <p>{{ estimate.cargo_type }} · {{ estimate.details.get('operation_type', 'Cargo operation') }} · Prepared by {{ estimate.submitter.full_name }}</p>
+      </div>
+      <span class="status-pill status-pill--{{ estimate.status|lower|replace(' ', '-') }}">{{ estimate.status }}</span>
+    </section>
+    <div class="detail-layout">
+      <section class="detail-card">
+        <div class="detail-card-heading"><div><p class="eyebrow-dark">MODEL OUTPUT</p><h2>Estimated handling cost</h2></div></div>
+        <div class="detail-cost"><strong>BDT {{ "{:,.2f}".format(estimate.predicted_cost) }}</strong><span>BDT {{ "{:,.2f}".format(estimate.predicted_cost / estimate.cargo_quantity) }} per {{ estimate.quantity_unit }}</span></div>
+        <div class="detail-section-heading"><h3>Cargo &amp; operational details</h3><a href="{% if is_admin %}/admin{% endif %}/estimates/{{ estimate.estimate_id }}/report.pdf" class="report-download">Download PDF <span aria-hidden="true">↓</span></a></div>
+        <dl class="detail-data">
+          {% for key, value in estimate.details.items() %}
+          <div><dt>{{ key.replace('_', ' ')|title }}</dt><dd>{{ value }}</dd></div>
+          {% endfor %}
+        </dl>
+        <div class="prepared-by"><span class="avatar {% if is_admin %}avatar--dark{% endif %}">{{ estimate.submitter.full_name[0]|upper }}</span><div><small>PREPARED BY</small><strong>{{ estimate.submitter.full_name }}</strong><span>{{ estimate.submitter.employee_id }} · {{ estimate.submitter.email }}</span></div></div>
+      </section>
+      <aside class="detail-card review-card">
+        <p class="eyebrow-dark">{% if is_admin %}COO DECISION{% else %}REVIEW TRACKING{% endif %}</p>
+        <h2>{% if is_admin %}Review status{% else %}Review update{% endif %}</h2>
+        {% if estimate.review_note %}
+        <div class="review-note"><strong>{% if estimate.status == 'Corrections Requested' %}Correction request{% elif estimate.status == 'Rejected' %}COO review note{% else %}COO note{% endif %}</strong><p>{{ estimate.review_note }}</p></div>
+        {% endif %}
+        {% if estimate.reviewed_at %}
+        <p class="reviewed-meta">Reviewed {{ estimate.reviewed_at.strftime('%b %d, %Y at %H:%M') }}{% if estimate.reviewer %} by {{ estimate.reviewer.full_name }}{% endif %}</p>
+        {% endif %}
+        {% if is_admin and estimate.status == 'Pending Review' %}
+        <form class="review-form" method="post" action="/admin/estimates/{{ estimate.estimate_id }}/review">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <label for="review-note">Decision note <span>(required for rejection or corrections)</span></label>
+          <textarea id="review-note" name="review_note" maxlength="2000" rows="4" placeholder="Add context for the officer..."></textarea>
+          <button type="submit" name="status" value="Approved" class="review-action review-action--approve">Approve estimate <span aria-hidden="true">✓</span></button>
+          <button type="submit" name="status" value="Corrections Requested" class="review-action review-action--correction">Request corrections <span aria-hidden="true">↻</span></button>
+          <button type="submit" name="status" value="Rejected" class="review-action review-action--reject">Reject estimate <span aria-hidden="true">×</span></button>
+        </form>
+        {% elif not is_admin and estimate.status == 'Corrections Requested' %}
+        <a class="review-action review-action--correction edit-estimate-link" href="/predict-cost?estimate_id={{ estimate.estimate_id }}">Edit and resubmit <span aria-hidden="true">→</span></a>
+        {% elif estimate.status == 'Pending Review' %}
+        <p class="review-hint">Your estimate is in the COO review queue. You can download the report while the review is in progress.</p>
+        {% elif estimate.status == 'Approved' %}
+        <p class="review-hint">This estimate has been approved by the COO.</p>
+        {% elif estimate.status == 'Rejected' %}
+        <p class="review-hint">This estimate has been rejected. Contact port leadership if you need clarification.</p>
+        {% endif %}
+        <a class="detail-back-link" href="{% if is_admin %}/admin/estimates{% else %}/estimates{% endif %}">← Back to {% if is_admin %}review queue{% else %}estimate history{% endif %}</a>
+      </aside>
+    </div>
+  </main>
+  <footer class="workspace-footer"><span>PORTCARGO / ESTIMATE {{ estimate.estimate_id }}</span><span>Secure port team access</span></footer>
+</body>
+</html>

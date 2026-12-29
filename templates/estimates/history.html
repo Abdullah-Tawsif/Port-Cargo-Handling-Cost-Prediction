@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% if is_admin %}Estimate review queue{% else %}Estimate history{% endif %} — PortCargo</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='css/shared/workspace.css') }}" />
+  {% if is_admin %}<link rel="stylesheet" href="{{ url_for('static', path='css/admin/admin.css') }}" />{% else %}<link rel="stylesheet" href="{{ url_for('static', path='css/user/user.css') }}" />{% endif %}
+</head>
+<body class="workspace-page {% if is_admin %}admin-page{% else %}user-page{% endif %} history-page">
+  <header class="workspace-topbar">
+    <a class="brand" href="/" aria-label="PortCargo home"><span class="brand-mark">P</span><span class="brand-name">PORT<span>CARGO</span></span></a>
+    <div class="topbar-right">
+      <span class="secure-label"><span></span> Secure workspace</span><span class="topbar-divider"></span>
+      <details class="workspace-menu">
+        <summary aria-label="Open dashboard menu">
+          <span class="avatar {% if is_admin %}avatar--dark{% endif %}">{{ user.full_name[0]|upper }}</span>
+          <span class="menu-user">{{ user.full_name }}<small>{% if is_admin %}COO workspace{% else %}Officer workspace{% endif %}</small></span>
+          <span class="menu-chevron" aria-hidden="true">⌄</span>
+        </summary>
+        <div class="workspace-menu-panel">
+          {% if is_admin %}
+          <a href="/admin">Overview</a><a href="/admin/estimates" aria-current="page">Estimate reviews</a><a href="/admin/users">User management</a>
+          {% else %}
+          <a href="/dashboard">Overview</a><a href="/predict-cost">New estimate</a><a href="/estimates" aria-current="page">Estimate history</a>
+          {% endif %}
+          <form action="/logout" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><button class="signout-button" type="submit">Sign out <span aria-hidden="true">↗</span></button></form>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <main class="workspace-main history-main">
+    <div class="page-overline"><span class="overline-line"></span>{% if is_admin %}LEADERSHIP / ESTIMATE REVIEW{% else %}OPERATIONS / ESTIMATE HISTORY{% endif %}</div>
+    <section class="history-hero">
+      <div>
+        <p class="eyebrow-dark">{% if is_admin %}COO DECISION QUEUE{% else %}YOUR SUBMISSIONS{% endif %}</p>
+        <h1>{% if is_admin %}Estimate <span>reviews.</span>{% else %}Every estimate,<br /><span>in one place.</span>{% endif %}</h1>
+        <p>{% if is_admin %}Review submitted cargo operations and record an approval, rejection, or correction request.{% else %}Track submitted costs, download reports, and respond to COO correction requests.{% endif %}</p>
+      </div>
+      {% if not is_admin %}<a class="workspace-button" href="/predict-cost">Create estimate <span aria-hidden="true">→</span></a>{% endif %}
+    </section>
+
+    <section class="history-panel">
+      <div class="history-panel-heading">
+        <div><p class="eyebrow-dark">{% if is_admin %}SUBMISSION REGISTER{% else %}ESTIMATE REGISTER{% endif %}</p><h2>{% if is_admin %}All estimates{% else %}Your estimates{% endif %} <span>{{ estimates|length }}</span></h2></div>
+        {% if is_admin %}
+        <form class="history-filter" method="get" action="/admin/estimates">
+          <label for="status-filter">Filter by status</label>
+          <select id="status-filter" name="status" onchange="this.form.submit()">
+            <option value="">All statuses</option>
+            {% for option in ['Pending Review', 'Approved', 'Rejected', 'Corrections Requested'] %}
+            <option value="{{ option }}" {% if selected_status == option %}selected{% endif %}>{{ option }}</option>
+            {% endfor %}
+          </select>
+        </form>
+        {% endif %}
+      </div>
+      {% if estimates %}
+      <div class="history-table-wrap">
+        <table class="history-table">
+          <thead><tr><th>ESTIMATE</th>{% if is_admin %}<th>PREPARED BY</th>{% endif %}<th>CARGO / OPERATION</th><th>ESTIMATED COST</th><th>SUBMITTED</th><th>STATUS</th><th></th></tr></thead>
+          <tbody>
+            {% for estimate in estimates %}
+            <tr>
+              <td><a class="history-id" href="{% if is_admin %}/admin{% endif %}/estimates/{{ estimate.estimate_id }}">{{ estimate.estimate_id }}</a></td>
+              {% if is_admin %}<td><strong>{{ estimate.submitter.full_name }}</strong><small>{{ estimate.submitter.employee_id }}</small></td>{% endif %}
+              <td><strong>{{ estimate.cargo_type }}</strong><small>{{ estimate.details.get('operation_type', 'Operation') }} · {{ estimate.cargo_quantity|round(2) }} {{ estimate.quantity_unit }}</small></td>
+              <td class="history-table-cost">BDT {{ "{:,.2f}".format(estimate.predicted_cost) }}</td>
+              <td>{{ estimate.created_at.strftime('%b %d, %Y') }}</td>
+              <td><span class="status-pill status-pill--{{ estimate.status|lower|replace(' ', '-') }}">{{ estimate.status }}</span></td>
+              <td><a class="table-view-link" href="{% if is_admin %}/admin{% endif %}/estimates/{{ estimate.estimate_id }}">Open <span aria-hidden="true">→</span></a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="history-empty"><span aria-hidden="true">↗</span><h3>No estimates found</h3><p>{% if is_admin %}Submitted estimates will appear here for COO review.{% else %}Create your first estimate to start building your history.{% endif %}</p>{% if not is_admin %}<a class="workspace-button" href="/predict-cost">Open estimator <span aria-hidden="true">→</span></a>{% endif %}</div>
+      {% endif %}
+    </section>
+  </main>
+  <footer class="workspace-footer"><span>PORTCARGO / {% if is_admin %}ESTIMATE REVIEW{% else %}ESTIMATE HISTORY{% endif %}</span><span>Secure port team access</span></footer>
+</body>
+</html>

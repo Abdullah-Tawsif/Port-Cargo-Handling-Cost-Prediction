@@ -12,18 +12,25 @@
     <a class="brand" href="/" aria-label="PortCargo home">
       <span class="brand-mark">P</span><span class="brand-name">PORT<span>CARGO</span></span>
     </a>
-    <nav class="workspace-nav user-nav" aria-label="User navigation">
-      <a class="is-current" href="/dashboard">Overview</a>
-      <a href="/predict-cost">Predict your cost</a>
-    </nav>
     <div class="topbar-right">
       <span class="secure-label"><span></span> Secure workspace</span>
       <span class="topbar-divider"></span>
-      <div class="profile-chip"><span class="avatar">{{ user.full_name[0]|upper }}</span><span>{{ user.full_name }}</span></div>
-      <form action="/logout" method="post">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
-        <button class="signout-button" type="submit">Sign out <span aria-hidden="true">↗</span></button>
-      </form>
+      <details class="workspace-menu">
+        <summary aria-label="Open dashboard menu">
+          <span class="avatar">{{ user.full_name[0]|upper }}</span>
+          <span class="menu-user">{{ user.full_name }}<small>Officer workspace</small></span>
+          <span class="menu-chevron" aria-hidden="true">⌄</span>
+        </summary>
+        <div class="workspace-menu-panel">
+          <a href="/dashboard" aria-current="page">Overview</a>
+          <a href="/predict-cost">New estimate</a>
+          <a href="/estimates">Estimate history</a>
+          <form action="/logout" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+            <button class="signout-button" type="submit">Sign out <span aria-hidden="true">↗</span></button>
+          </form>
+        </div>
+      </details>
     </div>
   </header>
 
@@ -34,23 +41,15 @@
         <p class="role-badge"><span></span> OFFICER / EXECUTIVE</p>
         <h1>Good to have you,<br /><span>{{ user.full_name.split(' ')[0] }}.</span></h1>
         <p>Your operations workspace is ready. Keep your port handling work organized and close at hand.</p>
-        <a class="workspace-button" href="/predict-cost">Predict your cost <span aria-hidden="true">→</span></a>
+        <a class="workspace-button" href="/predict-cost">Create an estimate <span aria-hidden="true">→</span></a>
       </div>
     </section>
 
     <section class="employee-summary" aria-label="Account details">
-      <article class="summary-card">
-        <span class="summary-label">YOUR ROLE</span><strong>Officer / Executive</strong>
-        <span class="summary-foot">Operations team access</span>
-      </article>
-      <article class="summary-card">
-        <span class="summary-label">EMPLOYEE ID</span><strong>{{ user.employee_id }}</strong>
-        <span class="summary-foot">Your unique staff identifier</span>
-      </article>
-      <article class="summary-card">
-        <span class="summary-label">ACCOUNT STATUS</span><strong class="status-active"><i></i> Active</strong>
-        <span class="summary-foot">Provisioned by port leadership</span>
-      </article>
+      <article class="summary-card"><span class="summary-label">EMPLOYEE ID</span><strong>{{ user.employee_id }}</strong><span class="summary-foot">Your unique staff identifier</span></article>
+      <article class="summary-card"><span class="summary-label">ESTIMATES SUBMITTED</span><strong>{{ estimate_count }}</strong><span class="summary-foot">Your saved estimate history</span></article>
+      <article class="summary-card"><span class="summary-label">PENDING REVIEW</span><strong>{{ pending_count }}</strong><span class="summary-foot">Awaiting a COO decision</span></article>
+      <article class="summary-card"><span class="summary-label">APPROVED</span><strong>{{ approved_count }}</strong><span class="summary-foot">Cleared by port leadership</span></article>
     </section>
 
     <section class="employee-workspace" id="workspace">
@@ -58,17 +57,28 @@
         <div><p class="eyebrow-dark">YOUR OPERATIONS</p><h2>Workspace overview</h2></div>
         <span class="workspace-date">PORT CARGO / ESTIMATOR</span>
       </div>
+      {% if estimates %}
+      <div class="estimate-history-list">
+        {% for estimate in estimates %}
+        <a class="estimate-history-row" href="/estimates/{{ estimate.estimate_id }}">
+          <span class="history-mark" aria-hidden="true">↗</span>
+          <span class="history-main-text"><strong>{{ estimate.estimate_id }}</strong><small>{{ estimate.cargo_type }} · {{ estimate.cargo_quantity|round(2) }} {{ estimate.quantity_unit }} · {{ estimate.created_at.strftime('%b %d, %Y') }}</small></span>
+          <strong class="history-cost">BDT {{ "{:,.0f}".format(estimate.predicted_cost) }}</strong>
+          <span class="status-pill status-pill--{{ estimate.status|lower|replace(' ', '-') }}">{{ estimate.status }}</span>
+          <span class="queue-arrow" aria-hidden="true">→</span>
+        </a>
+        {% endfor %}
+      </div>
+      <a class="panel-link history-view-all" href="/estimates">View all estimates <span aria-hidden="true">→</span></a>
+      {% else %}
       <div class="workspace-empty">
         <div class="empty-icon" aria-hidden="true">
           <svg viewBox="0 0 48 48"><path d="M7 34h34M11 30V13h26v17M16 19h16M16 24h11M16 29h7M19 13V8h10v5"/></svg>
         </div>
-        <div>
-          <span class="empty-kicker">YOUR SPACE, READY</span>
-          <h3>Ready to estimate a handling cost?</h3>
-          <p>Enter cargo and operation details in the estimator. Your estimate will appear beside the submitted details.</p>
-        </div>
+        <div><span class="empty-kicker">YOUR SPACE, READY</span><h3>Ready to estimate a handling job?</h3><p>Your submitted estimates and review updates will be tracked here.</p></div>
         <a class="empty-status estimate-link" href="/predict-cost">Open estimator <span aria-hidden="true">→</span></a>
       </div>
+      {% endif %}
       <div class="employee-footnote">
         <span class="footnote-mark">i</span>
         <p>Need access or account help? Contact your port administrator. Your account is managed by leadership.</p>

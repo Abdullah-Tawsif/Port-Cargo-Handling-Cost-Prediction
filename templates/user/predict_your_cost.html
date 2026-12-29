@@ -12,18 +12,25 @@
     <a class="brand" href="/" aria-label="PortCargo home">
       <span class="brand-mark">P</span><span class="brand-name">PORT<span>CARGO</span></span>
     </a>
-    <nav class="workspace-nav user-nav" aria-label="User navigation">
-      <a href="/dashboard">Overview</a>
-      <a class="is-current" href="/predict-cost">Predict your cost</a>
-    </nav>
     <div class="topbar-right">
       <span class="secure-label"><span></span> Secure workspace</span>
       <span class="topbar-divider"></span>
-      <div class="profile-chip"><span class="avatar">{{ user.full_name[0]|upper }}</span><span>{{ user.full_name }}</span></div>
-      <form action="/logout" method="post">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
-        <button class="signout-button" type="submit">Sign out <span aria-hidden="true">↗</span></button>
-      </form>
+      <details class="workspace-menu">
+        <summary aria-label="Open dashboard menu">
+          <span class="avatar">{{ user.full_name[0]|upper }}</span>
+          <span class="menu-user">{{ user.full_name }}<small>Officer workspace</small></span>
+          <span class="menu-chevron" aria-hidden="true">⌄</span>
+        </summary>
+        <div class="workspace-menu-panel">
+          <a href="/dashboard">Overview</a>
+          <a href="/predict-cost" aria-current="page">New estimate</a>
+          <a href="/estimates">Estimate history</a>
+          <form action="/logout" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+            <button class="signout-button" type="submit">Sign out <span aria-hidden="true">↗</span></button>
+          </form>
+        </div>
+      </details>
     </div>
   </header>
 
@@ -32,12 +39,24 @@
     <section class="estimator-intro">
       <p class="role-badge"><span></span> OFFICER / EXECUTIVE</p>
       <h1>Estimate a handling job.</h1>
-      <p>Enter the cargo and operation details below. The fields match the current training data; the model handles category encoding and numeric preprocessing.</p>
+      <p>Capture the cargo, operation, workforce and equipment details. Your estimate is saved to your history and routed to the COO for review.</p>
     </section>
+
+    {% if estimate_id %}
+    <div class="correction-banner" role="status">
+      <span class="correction-banner-icon" aria-hidden="true">!</span>
+      <div><strong>Corrections requested for {{ estimate_id }}</strong><p>Update the submitted details below and resubmit for COO review.</p></div>
+    </div>
+    {% endif %}
 
     <div class="estimator-layout">
       <form class="prediction-form" action="/predict-cost" method="post">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        {% if estimate_id %}<input type="hidden" name="estimate_id" value="{{ estimate_id }}" />{% endif %}
+        <div class="form-progress" aria-live="polite">
+          <div class="form-progress-heading"><strong>Estimate details</strong><span id="form-progress-label">Complete required fields</span></div>
+          <div class="form-progress-track"><i id="form-progress-bar"></i></div>
+        </div>
 
         <fieldset class="prediction-section">
           <legend><span>01</span> Cargo details</legend>
@@ -149,14 +168,14 @@
 
         <div class="prediction-actions">
           <a class="back-link" href="/dashboard"><span aria-hidden="true">←</span> Back to workspace</a>
-          <button class="estimate-submit" type="submit">Estimate handling cost</button>
+          <button class="estimate-submit" type="submit">{% if estimate_id %}Resubmit for review{% else %}Submit for COO review{% endif %} <span aria-hidden="true">→</span></button>
         </div>
       </form>
 
       <aside class="estimate-panel" aria-live="polite">
         <p class="estimate-panel-kicker">COST ESTIMATE</p>
         <h2>Your prediction</h2>
-        <p class="estimate-panel-copy">Submit the operation details to see the estimated total handling cost in BDT.</p>
+        <p class="estimate-panel-copy">Your estimate will be calculated and saved with a unique ID, then sent to the COO for review.</p>
         <div class="estimate-output{% if estimate is not none %} estimate-output--ready{% endif %}">
           <span>Estimated total handling cost</span>
           <strong>{% if estimate is not none %}BDT {{ "{:,.2f}".format(estimate) }}{% else %}BDT —{% endif %}</strong>
@@ -170,7 +189,7 @@
         {% else %}
         <p class="estimate-feedback" role="status">Your estimate will appear here after submission.</p>
         {% endif %}
-        <div class="estimate-panel-foot"><span class="estimate-status-dot"></span> Trained model pipeline</div>
+        <div class="estimate-panel-foot"><span class="estimate-status-dot"></span> Private estimate · COO review workflow</div>
       </aside>
     </div>
   </main>
@@ -235,6 +254,20 @@
       const field = Array.from(document.querySelectorAll('[name]')).find((item) => item.name === name);
       if (field) field.value = value;
     });
+
+    const predictionForm = document.querySelector('.prediction-form');
+    const requiredFields = Array.from(predictionForm.querySelectorAll('[required]'));
+    const progressBar = document.getElementById('form-progress-bar');
+    const progressLabel = document.getElementById('form-progress-label');
+    function updateFormProgress() {
+      const completed = requiredFields.filter((field) => field.checkValidity()).length;
+      const percent = requiredFields.length ? Math.round(completed * 100 / requiredFields.length) : 0;
+      progressBar.style.width = `${percent}%`;
+      progressLabel.textContent = `${completed} of ${requiredFields.length} required fields complete`;
+    }
+    predictionForm.addEventListener('input', updateFormProgress);
+    predictionForm.addEventListener('change', updateFormProgress);
+    updateFormProgress();
   </script>
 </body>
 </html>

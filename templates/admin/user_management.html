@@ -12,18 +12,25 @@
     <a class="brand" href="/" aria-label="PortCargo home">
       <span class="brand-mark">P</span><span class="brand-name">PORT<span>CARGO</span></span>
     </a>
-    <nav class="workspace-nav" aria-label="Admin navigation">
-      <a href="/admin">Overview</a>
-      <a class="is-current" href="/admin/users">User management</a>
-    </nav>
     <div class="topbar-right">
       <span class="secure-label"><span></span> Secure workspace</span>
       <span class="topbar-divider"></span>
-      <div class="profile-chip"><span class="avatar avatar--dark">{{ user.full_name[0]|upper }}</span><span>{{ user.full_name }}</span></div>
-      <form action="/logout" method="post">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
-        <button class="signout-button" type="submit">Sign out <span aria-hidden="true">↗</span></button>
-      </form>
+      <details class="workspace-menu">
+        <summary aria-label="Open dashboard menu">
+          <span class="avatar avatar--dark">{{ user.full_name[0]|upper }}</span>
+          <span class="menu-user">{{ user.full_name }}<small>COO workspace</small></span>
+          <span class="menu-chevron" aria-hidden="true">⌄</span>
+        </summary>
+        <div class="workspace-menu-panel">
+          <a href="/admin">Overview</a>
+          <a href="/admin/estimates">Estimate reviews</a>
+          <a href="/admin/users" aria-current="page">User management</a>
+          <form action="/logout" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+            <button class="signout-button" type="submit">Sign out <span aria-hidden="true">↗</span></button>
+          </form>
+        </div>
+      </details>
     </div>
   </header>
 

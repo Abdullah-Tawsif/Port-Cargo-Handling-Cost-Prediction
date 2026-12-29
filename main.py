@@ -9,26 +9,28 @@ import os
 import pickle
 import re
 import secrets
+from io import BytesIO
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
+from xml.sax.saxutils import escape
 
 import joblib
 import pandas as pd
-from fastapi import Depends, FastAPI, Form, Request
-from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
+from fastapi import Depends, FastAPI, Form, HTTPException, Request
+from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from sqlalchemy import inspect, or_, text
+from sqlalchemy import func, inspect, or_, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.sessions import SessionMiddleware
 
 from database import Base, SessionLocal, engine, get_db
-from models import User, UserRole
+from models import Estimate, User, UserRole, utc_now_naive
 
 
 @asynccontextmanager
@@ -66,6 +68,12 @@ COO_USERNAME = "admin"
 COO_EMAIL = "coo@port.gov"
 COO_EMPLOYEE_ID = "EMP-00001"
 COO_FULL_NAME = "Port Administrator"
+ESTIMATE_STATUSES = (
+    "Pending Review",
+    "Approved",
+    "Rejected",
+    "Corrections Requested",
+)
 PREDICTION_MODEL_PATH = (
     PROJECT_ROOT / "artifacts" / "cargo_cost_model.joblib"
 )
@@ -144,6 +152,7 @@ def _prediction_page(
             "error": error,
             "estimate": estimate,
             "form_values": getattr(request.state, "prediction_form_values", {}),
+            "estimate_id": getattr(request.state, "estimate_id", None),
         },
         status_code=status_code,
     )
@@ -325,15 +334,47 @@ async def dashboard(request: Request, db: Session = Depends(get_db)):
         return RedirectResponse("/login", status_code=303)
     if user.role == UserRole.COO:
         return RedirectResponse("/admin", status_code=303)
+    estimates = (
+        db.query(Estimate)
+        .filter(Estimate.submitted_by_id == user.id)
+        .order_by(Estimate.created_at.desc())
+        .limit(6)
+        .all()
+    )
+    estimate_count = db.query(Estimate).filter(Estimate.submitted_by_id == user.id).count()
+    pending_count = (
+        db.query(Estimate)
+        .filter(
+            Estimate.submitted_by_id == user.id,
+            Estimate.status == "Pending Review",
+        )
+        .count()
+    )
+    approved_count = (
+        db.query(Estimate)
+        .filter(Estimate.submitted_by_id == user.id, Estimate.status == "Approved")
+        .count()
+    )
     return templates.TemplateResponse(
         request,
         "user/user_dashboard.html",
-        {"user": user, "csrf_token": _csrf_token(request)},
+        {
+            "user": user,
+            "csrf_token": _csrf_token(request),
+            "estimates": estimates,
+            "estimate_count": estimate_count,
+            "pending_count": pending_count,
+            "approved_count": approved_count,
+        },
     )
 
 
 @app.get("/predict-cost", response_class=HTMLResponse)
-async def predict_your_cost(request: Request, db: Session = Depends(get_db)):
+async def predict_your_cost(
+    request: Request,
+    estimate_id: str | None = None,
+    db: Session = Depends(get_db),
+):
     user_id = request.session.get("user_id")
     user = db.get(User, user_id) if user_id is not None else None
     if user is None:
@@ -341,6 +382,20 @@ async def predict_your_cost(request: Request, db: Session = Depends(get_db)):
         return RedirectResponse("/login", status_code=303)
     if user.role != UserRole.OFFICER:
         return RedirectResponse("/admin", status_code=303)
+    if estimate_id:
+        estimate = (
+            db.query(Estimate)
+            .filter(
+                Estimate.estimate_id == estimate_id,
+                Estimate.submitted_by_id == user.id,
+                Estimate.status == "Corrections Requested",
+            )
+            .first()
+        )
+        if estimate is None:
+            raise HTTPException(status_code=404, detail="Estimate not found.")
+        request.state.prediction_form_values = estimate.details
+        request.state.estimate_id = estimate.estimate_id
     return _prediction_page(request, user)
 
 
@@ -358,7 +413,7 @@ async def submit_cost_prediction(request: Request, db: Session = Depends(get_db)
     request.state.prediction_form_values = {
         key: value
         for key, value in form.items()
-        if key != "csrf_token" and isinstance(value, str)
+        if key not in {"csrf_token", "estimate_id"} and isinstance(value, str)
     }
     if not _csrf_is_valid(request, str(form.get("csrf_token", ""))):
         return _prediction_page(
@@ -384,12 +439,28 @@ async def submit_cost_prediction(request: Request, db: Session = Depends(get_db)
             status_code=503,
         )
 
+    submitted_estimate_id = str(form.get("estimate_id", "")).strip()
+    existing_estimate = None
+    if submitted_estimate_id:
+        existing_estimate = (
+            db.query(Estimate)
+            .filter(
+                Estimate.estimate_id == submitted_estimate_id,
+                Estimate.submitted_by_id == user.id,
+                Estimate.status == "Corrections Requested",
+            )
+            .first()
+        )
+        if existing_estimate is None:
+            raise HTTPException(status_code=404, detail="Estimate not found.")
+        request.state.estimate_id = existing_estimate.estimate_id
+
     feature_columns = model_bundle["feature_columns"]
     numeric_columns = set(model_bundle["numeric_columns"])
     integer_columns = set(model_bundle["integer_columns"])
     category_values = model_bundle["category_values"]
     values: dict[str, Any] = {}
-    form_fields = set(form.keys()).difference({"csrf_token"})
+    form_fields = set(form.keys()).difference({"csrf_token", "estimate_id"})
     if form_fields != set(feature_columns):
         return _prediction_page(
             request,
@@ -481,9 +552,490 @@ async def submit_cost_prediction(request: Request, db: Session = Depends(get_db)
             error="The model could not calculate this estimate. Please try again or contact an administrator.",
             status_code=503,
         )
-    return _prediction_page(
-        request, user, estimate=estimate
+    saved_estimate = existing_estimate or Estimate(
+        estimate_id=f"EST-{utc_now_naive():%Y%m%d}-{secrets.token_hex(4).upper()}",
+        submitted_by_id=user.id,
+        cargo_type=values["cargo_type"],
+        cargo_quantity=values["cargo_quantity"],
+        quantity_unit=values["quantity_unit"],
+        details=values,
+        predicted_cost=estimate,
+        status="Pending Review",
     )
+    if existing_estimate is not None:
+        existing_estimate.cargo_type = values["cargo_type"]
+        existing_estimate.cargo_quantity = values["cargo_quantity"]
+        existing_estimate.quantity_unit = values["quantity_unit"]
+        existing_estimate.details = values
+        existing_estimate.predicted_cost = estimate
+        existing_estimate.status = "Pending Review"
+        existing_estimate.review_note = None
+        existing_estimate.reviewed_by_id = None
+        existing_estimate.reviewed_at = None
+    else:
+        db.add(saved_estimate)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        logging.exception("Could not save a validated cost estimate.")
+        return _prediction_page(
+            request,
+            user,
+            error="The estimate could not be saved. Please submit it again.",
+            status_code=503,
+        )
+    return RedirectResponse(f"/estimates/{saved_estimate.estimate_id}", status_code=303)
+
+
+def _estimate_page(
+    request: Request,
+    user: User,
+    estimate: Estimate,
+    *,
+    is_admin: bool,
+    error: str | None = None,
+):
+    return templates.TemplateResponse(
+        request,
+        "estimates/estimate_detail.html",
+        {
+            "user": user,
+            "estimate": estimate,
+            "is_admin": is_admin,
+            "error": error,
+            "csrf_token": _csrf_token(request),
+        },
+    )
+
+
+@app.get("/estimates", response_class=HTMLResponse)
+async def estimate_history(request: Request, db: Session = Depends(get_db)):
+    user_id = request.session.get("user_id")
+    user = db.get(User, user_id) if user_id is not None else None
+    if user is None:
+        request.session.clear()
+        return RedirectResponse("/login", status_code=303)
+    if user.role != UserRole.OFFICER:
+        return RedirectResponse("/admin/estimates", status_code=303)
+    estimates = (
+        db.query(Estimate)
+        .filter(Estimate.submitted_by_id == user.id)
+        .order_by(Estimate.created_at.desc())
+        .all()
+    )
+    return templates.TemplateResponse(
+        request,
+        "estimates/history.html",
+        {
+            "user": user,
+            "estimates": estimates,
+            "is_admin": False,
+            "csrf_token": _csrf_token(request),
+        },
+    )
+
+
+@app.get("/estimates/{estimate_id}", response_class=HTMLResponse)
+async def estimate_detail(
+    request: Request, estimate_id: str, db: Session = Depends(get_db)
+):
+    user_id = request.session.get("user_id")
+    user = db.get(User, user_id) if user_id is not None else None
+    if user is None:
+        request.session.clear()
+        return RedirectResponse("/login", status_code=303)
+    if user.role != UserRole.OFFICER:
+        return RedirectResponse(f"/admin/estimates/{estimate_id}", status_code=303)
+    estimate = (
+        db.query(Estimate)
+        .filter(
+            Estimate.estimate_id == estimate_id,
+            Estimate.submitted_by_id == user.id,
+        )
+        .first()
+    )
+    if estimate is None:
+        raise HTTPException(status_code=404, detail="Estimate not found.")
+    return _estimate_page(
+        request,
+        user,
+        estimate,
+        is_admin=False,
+        error=request.query_params.get("error"),
+    )
+
+
+@app.get("/admin/estimates", response_class=HTMLResponse)
+async def admin_estimate_history(
+    request: Request,
+    status: str | None = None,
+    db: Session = Depends(get_db),
+):
+    user_id = request.session.get("user_id")
+    user = db.get(User, user_id) if user_id is not None else None
+    if user is None:
+        request.session.clear()
+        return RedirectResponse("/login", status_code=303)
+    if user.role != UserRole.COO:
+        return RedirectResponse("/dashboard", status_code=303)
+    query = db.query(Estimate).order_by(Estimate.created_at.desc())
+    if status in ESTIMATE_STATUSES:
+        query = query.filter(Estimate.status == status)
+    estimates = query.all()
+    return templates.TemplateResponse(
+        request,
+        "estimates/history.html",
+        {
+            "user": user,
+            "estimates": estimates,
+            "is_admin": True,
+            "selected_status": status if status in ESTIMATE_STATUSES else "",
+            "csrf_token": _csrf_token(request),
+        },
+    )
+
+
+@app.get("/admin/estimates/{estimate_id}", response_class=HTMLResponse)
+async def admin_estimate_detail(
+    request: Request, estimate_id: str, db: Session = Depends(get_db)
+):
+    user_id = request.session.get("user_id")
+    user = db.get(User, user_id) if user_id is not None else None
+    if user is None:
+        request.session.clear()
+        return RedirectResponse("/login", status_code=303)
+    if user.role != UserRole.COO:
+        return RedirectResponse("/dashboard", status_code=303)
+    estimate = (
+        db.query(Estimate).filter(Estimate.estimate_id == estimate_id).first()
+    )
+    if estimate is None:
+        raise HTTPException(status_code=404, detail="Estimate not found.")
+    return _estimate_page(
+        request,
+        user,
+        estimate,
+        is_admin=True,
+        error=request.query_params.get("error"),
+    )
+
+
+@app.post("/admin/estimates/{estimate_id}/review")
+async def review_estimate(
+    request: Request,
+    estimate_id: str,
+    status: str = Form(...),
+    review_note: str = Form(""),
+    csrf_token: str = Form(...),
+    db: Session = Depends(get_db),
+):
+    user_id = request.session.get("user_id")
+    user = db.get(User, user_id) if user_id is not None else None
+    if user is None:
+        request.session.clear()
+        return RedirectResponse("/login", status_code=303)
+    if user.role != UserRole.COO:
+        return RedirectResponse("/dashboard", status_code=303)
+    estimate = (
+        db.query(Estimate).filter(Estimate.estimate_id == estimate_id).first()
+    )
+    if estimate is None:
+        raise HTTPException(status_code=404, detail="Estimate not found.")
+    if not _csrf_is_valid(request, csrf_token):
+        return _estimate_page(
+            request, user, estimate, is_admin=True, error="Your form expired. Please try again."
+        )
+    if status not in {"Approved", "Rejected", "Corrections Requested"}:
+        return _estimate_page(
+            request, user, estimate, is_admin=True, error="Choose a valid review decision."
+        )
+    review_note = review_note.strip()
+    if len(review_note) > 2000:
+        return _estimate_page(
+            request, user, estimate, is_admin=True, error="Review notes must be 2000 characters or fewer."
+        )
+    if status in {"Rejected", "Corrections Requested"} and not review_note:
+        return _estimate_page(
+            request,
+            user,
+            estimate,
+            is_admin=True,
+            error="Add a note when rejecting an estimate or requesting corrections.",
+        )
+    if estimate.status != "Pending Review":
+        return _estimate_page(
+            request,
+            user,
+            estimate,
+            is_admin=True,
+            error="Only pending estimates can be reviewed.",
+        )
+    estimate.status = status
+    estimate.review_note = review_note or None
+    estimate.reviewed_by_id = user.id
+    estimate.reviewed_at = utc_now_naive()
+    db.commit()
+    return RedirectResponse(f"/admin/estimates/{estimate_id}", status_code=303)
+
+
+def _estimate_pdf(estimate: Estimate) -> bytes:
+    from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.units import mm
+    from reportlab.platypus import (
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+
+    output = BytesIO()
+    document = SimpleDocTemplate(
+        output,
+        pagesize=A4,
+        rightMargin=20 * mm,
+        leftMargin=20 * mm,
+        topMargin=18 * mm,
+        bottomMargin=18 * mm,
+        title=f"PortCargo estimate {estimate.estimate_id}",
+        author="PortCargo Estimator",
+    )
+    styles = getSampleStyleSheet()
+    styles.add(
+        ParagraphStyle(
+            name="PortBrand",
+            parent=styles["Title"],
+            fontName="Helvetica-Bold",
+            fontSize=20,
+            leading=24,
+            textColor=colors.HexColor("#123b4a"),
+            alignment=TA_LEFT,
+            spaceAfter=2,
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="ReportSubtitle",
+            parent=styles["Normal"],
+            fontSize=9,
+            textColor=colors.HexColor("#5c7077"),
+            alignment=TA_LEFT,
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="PortMark",
+            parent=styles["Normal"],
+            fontName="Helvetica-Bold",
+            fontSize=15,
+            textColor=colors.HexColor("#09263a"),
+            alignment=1,
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="CostValue",
+            parent=styles["Heading1"],
+            fontSize=22,
+            leading=26,
+            textColor=colors.HexColor("#146b60"),
+            alignment=TA_CENTER,
+        )
+    )
+    details = estimate.details
+    submitted_date = estimate.created_at.strftime("%B %d, %Y")
+    status = estimate.status
+    unit_cost = estimate.predicted_cost / estimate.cargo_quantity
+    brand = Table(
+        [
+            [
+                Paragraph("P", styles["PortMark"]),
+                [
+                    Paragraph("PORTCARGO", styles["PortBrand"]),
+                    Paragraph("PORT HANDLING COST ESTIMATE", styles["ReportSubtitle"]),
+                ],
+            ]
+        ],
+        colWidths=[15 * mm, 155 * mm],
+    )
+    brand.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, 0), colors.HexColor("#85d9c8")),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("LEFTPADDING", (0, 0), (0, 0), 0),
+                ("RIGHTPADDING", (0, 0), (0, 0), 0),
+                ("LEFTPADDING", (1, 0), (1, 0), 10),
+            ]
+        )
+    )
+    story = [brand, Spacer(1, 10 * mm)]
+    identity = [
+        [
+            Paragraph(f"<b>Estimate ID</b><br/>{estimate.estimate_id}", styles["Normal"]),
+            Paragraph(f"<b>Submitted</b><br/>{submitted_date}", styles["Normal"]),
+            Paragraph(f"<b>Review status</b><br/>{status}", styles["Normal"]),
+        ]
+    ]
+    identity_table = Table(identity, colWidths=[57 * mm, 57 * mm, 57 * mm])
+    identity_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#eff5f3")),
+                ("BOX", (0, 0), (-1, -1), 0.6, colors.HexColor("#dce8e4")),
+                ("INNERGRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#dce8e4")),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("LEFTPADDING", (0, 0), (-1, -1), 10),
+                ("TOPPADDING", (0, 0), (-1, -1), 10),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
+            ]
+        )
+    )
+    story.extend([identity_table, Spacer(1, 7 * mm)])
+    story.append(Paragraph("Estimated handling cost", styles["Heading2"]))
+    story.append(
+        Paragraph(f"BDT {estimate.predicted_cost:,.2f}", styles["CostValue"])
+    )
+    story.append(
+        Paragraph(
+            f"BDT {unit_cost:,.2f} per {estimate.quantity_unit} "
+            f"({estimate.cargo_quantity:,.2f} {estimate.quantity_unit} total)",
+            styles["ReportSubtitle"],
+        )
+    )
+    story.extend([Spacer(1, 7 * mm), Paragraph("Cargo &amp; operation details", styles["Heading2"])])
+    labels = {
+        "cargo_type": "Cargo type",
+        "cargo_subtype": "Cargo subtype",
+        "cargo_quantity": "Cargo quantity",
+        "quantity_unit": "Quantity unit",
+        "operation_type": "Operation type",
+        "handling_method": "Handling method",
+        "handling_arrangement": "Handling arrangement",
+        "working_hours": "Total working hours",
+        "general_labourers": "General labourers",
+        "crane_operators": "Crane operators",
+        "payloader_operators": "Payloader operators",
+        "forklift_operators": "Forklift operators",
+        "reach_stacker_operators": "Reach stacker operators",
+        "prime_mover_operators": "Prime mover operators",
+        "crane_count": "Crane count",
+        "crane_operating_hours": "Crane operating hours",
+        "payloader_count": "Payloader count",
+        "payloader_operating_hours": "Payloader operating hours",
+        "prime_mover_count": "Prime mover count",
+        "prime_mover_operating_hours": "Prime mover operating hours",
+        "trailer_count": "Trailer count",
+        "trailer_operating_hours": "Trailer operating hours",
+        "grab_quantity": "Grab quantity",
+        "other_lifting_gear_quantity": "Other lifting gear quantity",
+        "reefer_power_consumption_kwh": "Reefer power consumption (kWh)",
+        "diesel_consumption_litres": "Diesel consumption (litres)",
+    }
+    detail_rows = [["Detail", "Submitted value"]]
+    for key, value in details.items():
+        label = labels.get(key, key.replace("_", " ").title())
+        rendered_value = f"{value:,.2f}" if isinstance(value, float) else str(value)
+        detail_rows.append([label, rendered_value])
+    detail_table = Table(detail_rows, colWidths=[85 * mm, 85 * mm], repeatRows=1)
+    detail_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#123b4a")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f5f8f7")]),
+                ("GRID", (0, 0), (-1, -1), 0.35, colors.HexColor("#dce5e2")),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("TOPPADDING", (0, 0), (-1, -1), 6),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+            ]
+        )
+    )
+    story.extend([detail_table, Spacer(1, 8 * mm)])
+    story.append(
+        Paragraph(
+            f"<b>Prepared by:</b> {escape(estimate.submitter.full_name)} "
+            f"({escape(estimate.submitter.employee_id)})",
+            styles["Normal"],
+        )
+    )
+    story.append(Spacer(1, 4 * mm))
+    story.append(
+        Paragraph(
+            f"<b>COO review:</b> {status}"
+            + (f" — {escape(estimate.review_note)}" if estimate.review_note else ""),
+            styles["Normal"],
+        )
+    )
+    story.extend(
+        [
+            Spacer(1, 16 * mm),
+            Paragraph("COO signature: __________________________________________", styles["Normal"]),
+            Spacer(1, 3 * mm),
+            Paragraph("Date: __________________________", styles["Normal"]),
+            Spacer(1, 8 * mm),
+            Paragraph(
+                "This estimate is generated from submitted operational details and the trained cost model.",
+                styles["ReportSubtitle"],
+            ),
+        ]
+    )
+    document.build(story)
+    return output.getvalue()
+
+
+async def _download_estimate_report(
+    estimate_id: str, db: Session, *, submitted_by_id: int | None = None
+):
+    query = db.query(Estimate).filter(Estimate.estimate_id == estimate_id)
+    if submitted_by_id is not None:
+        query = query.filter(Estimate.submitted_by_id == submitted_by_id)
+    estimate = query.first()
+    if estimate is None:
+        raise HTTPException(status_code=404, detail="Estimate not found.")
+    pdf_data = _estimate_pdf(estimate)
+    return Response(
+        content=pdf_data,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="{estimate.estimate_id}.pdf"'
+        },
+    )
+
+
+@app.get("/estimates/{estimate_id}/report.pdf")
+async def download_estimate_report(
+    request: Request, estimate_id: str, db: Session = Depends(get_db)
+):
+    user_id = request.session.get("user_id")
+    user = db.get(User, user_id) if user_id is not None else None
+    if user is None:
+        request.session.clear()
+        return RedirectResponse("/login", status_code=303)
+    if user.role != UserRole.OFFICER:
+        return RedirectResponse("/admin", status_code=303)
+    return await _download_estimate_report(
+        estimate_id, db, submitted_by_id=user.id
+    )
+
+
+@app.get("/admin/estimates/{estimate_id}/report.pdf")
+async def admin_download_estimate_report(
+    request: Request, estimate_id: str, db: Session = Depends(get_db)
+):
+    user_id = request.session.get("user_id")
+    user = db.get(User, user_id) if user_id is not None else None
+    if user is None:
+        request.session.clear()
+        return RedirectResponse("/login", status_code=303)
+    if user.role != UserRole.COO:
+        return RedirectResponse("/dashboard", status_code=303)
+    return await _download_estimate_report(estimate_id, db)
 
 
 @app.get("/admin", response_class=HTMLResponse)
@@ -497,6 +1049,72 @@ async def admin_dashboard(request: Request, db: Session = Depends(get_db)):
         return RedirectResponse("/dashboard", status_code=303)
 
     employees = db.query(User).filter(User.role == UserRole.OFFICER).count()
+    total_estimates = db.query(Estimate).count()
+    pending_count = db.query(Estimate).filter(Estimate.status == "Pending Review").count()
+    approved_count = db.query(Estimate).filter(Estimate.status == "Approved").count()
+    rejected_count = db.query(Estimate).filter(Estimate.status == "Rejected").count()
+    average_cost = db.query(func.avg(Estimate.predicted_cost)).scalar() or 0
+    cargo_costs = (
+        db.query(
+            Estimate.cargo_type,
+            func.count(Estimate.id),
+            func.sum(Estimate.predicted_cost),
+        )
+        .group_by(Estimate.cargo_type)
+        .order_by(func.sum(Estimate.predicted_cost).desc())
+        .all()
+    )
+    maximum_cargo_cost = max((cost or 0 for _, _, cost in cargo_costs), default=0)
+    cargo_analytics = [
+        {
+            "name": name,
+            "count": count,
+            "cost": cost or 0,
+            "percent": round((cost or 0) * 100 / maximum_cargo_cost)
+            if maximum_cargo_cost
+            else 0,
+        }
+        for name, count, cost in cargo_costs
+    ]
+    current_month = utc_now_naive().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    trend_months = []
+    for offset in range(5, -1, -1):
+        year = current_month.year
+        month = current_month.month - offset
+        while month <= 0:
+            year -= 1
+            month += 12
+        month_start = current_month.replace(year=year, month=month)
+        if month == 12:
+            next_month = month_start.replace(year=year + 1, month=1)
+        else:
+            next_month = month_start.replace(month=month + 1)
+        count = (
+            db.query(Estimate)
+            .filter(Estimate.created_at >= month_start, Estimate.created_at < next_month)
+            .count()
+        )
+        trend_months.append(
+            {"label": month_start.strftime("%b"), "count": count}
+        )
+    maximum_month_count = max((item["count"] for item in trend_months), default=0)
+    for month in trend_months:
+        month["percent"] = round(month["count"] * 100 / maximum_month_count) if maximum_month_count else 0
+    employee_activity = (
+        db.query(User.full_name, User.employee_id, func.count(Estimate.id).label("estimate_count"))
+        .join(Estimate, Estimate.submitted_by_id == User.id)
+        .group_by(User.id, User.full_name, User.employee_id)
+        .order_by(func.count(Estimate.id).desc())
+        .limit(5)
+        .all()
+    )
+    pending_estimates = (
+        db.query(Estimate)
+        .order_by(Estimate.created_at.asc())
+        .filter(Estimate.status == "Pending Review")
+        .limit(5)
+        .all()
+    )
     latest_accounts = (
         db.query(User)
         .filter(User.role == UserRole.OFFICER)
@@ -511,6 +1129,15 @@ async def admin_dashboard(request: Request, db: Session = Depends(get_db)):
             "user": user,
             "employee_count": employees,
             "latest_accounts": latest_accounts,
+            "total_estimates": total_estimates,
+            "pending_count": pending_count,
+            "approved_count": approved_count,
+            "rejected_count": rejected_count,
+            "average_cost": average_cost,
+            "cargo_analytics": cargo_analytics,
+            "trend_months": trend_months,
+            "employee_activity": employee_activity,
+            "pending_estimates": pending_estimates,
             "csrf_token": _csrf_token(request),
         },
     )

@@ -8,3 +8,5 @@ itsdangerous
 joblib
 pandas
 scikit-learn==1.9.1
+reportlab
+httpx

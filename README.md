@@ -29,6 +29,12 @@ python main.py
 
 The application uses `DATABASE_URL` when configured and otherwise creates/uses `port_handling.db` in the project directory.
 
+## Estimate review workflow
+
+Officer submissions are saved with a unique estimate ID, submitted cargo and operational details, predicted total and per-unit costs, submitter, submission date, and review status. Officers can revisit their estimate history, download a PDF report, and edit an estimate when the COO requests corrections. Resubmitted corrections return to **Pending Review**.
+
+The COO overview provides estimate counts, average estimated cost, cargo-category totals, six-month submission trends, employee activity, and a pending review queue. COO decisions can approve, reject, or request corrections; rejection and correction requests require a note. Estimate records are created automatically on startup for the configured SQLAlchemy database. For Supabase deployments, apply the estimates-table migration in `supabase/migrations/20261229100000_create_estimates_table.sql`.
+
 ## Train the cost prediction model
 
 Install the packages in `requirements.txt`, then train and compare the baseline models:
