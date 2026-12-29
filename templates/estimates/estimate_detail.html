@@ -10,6 +10,13 @@
 <body class="workspace-page {% if is_admin %}admin-page{% else %}user-page{% endif %} estimate-detail-page">
   <header class="workspace-topbar">
     <a class="brand" href="/" aria-label="PortCargo home"><span class="brand-mark">P</span><span class="brand-name">PORT<span>CARGO</span></span></a>
+    <nav class="workspace-primary-nav" aria-label="{% if is_admin %}Admin{% else %}Operations{% endif %} navigation">
+      {% if is_admin %}
+      <a href="/admin">Overview</a><a href="/admin/estimates" aria-current="page">Estimate reviews</a><a href="/admin/users">Employee accounts</a>
+      {% else %}
+      <a href="/dashboard">Overview</a><a href="/predict-cost">New estimate</a><a href="/estimates" aria-current="page">Estimate history</a>
+      {% endif %}
+    </nav>
     <div class="topbar-right">
       <span class="secure-label"><span></span> Secure workspace</span><span class="topbar-divider"></span>
       <details class="workspace-menu">
@@ -61,6 +68,11 @@
         {% if estimate.reviewed_at %}
         <p class="reviewed-meta">Reviewed {{ estimate.reviewed_at.strftime('%b %d, %Y at %H:%M') }}{% if estimate.reviewer %} by {{ estimate.reviewer.full_name }}{% endif %}</p>
         {% endif %}
+        <ol class="review-progress" aria-label="Estimate review progress">
+          <li class="is-complete"><span>1</span><strong>Submitted</strong></li>
+          <li class="{% if estimate.status != 'Pending Review' %}is-complete{% else %}is-current{% endif %}"><span>2</span><strong>COO review</strong></li>
+          <li class="{% if estimate.status != 'Pending Review' %}is-current{% endif %}"><span>3</span><strong>Decision</strong></li>
+        </ol>
         {% if is_admin and estimate.status == 'Pending Review' %}
         <form class="review-form" method="post" action="/admin/estimates/{{ estimate.estimate_id }}/review">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />

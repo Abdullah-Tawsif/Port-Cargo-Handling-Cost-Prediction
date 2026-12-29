@@ -10,6 +10,13 @@
 <body class="workspace-page {% if is_admin %}admin-page{% else %}user-page{% endif %} history-page">
   <header class="workspace-topbar">
     <a class="brand" href="/" aria-label="PortCargo home"><span class="brand-mark">P</span><span class="brand-name">PORT<span>CARGO</span></span></a>
+    <nav class="workspace-primary-nav" aria-label="{% if is_admin %}Admin{% else %}Operations{% endif %} navigation">
+      {% if is_admin %}
+      <a href="/admin">Overview</a><a href="/admin/estimates" aria-current="page">Estimate reviews</a><a href="/admin/users">Employee accounts</a>
+      {% else %}
+      <a href="/dashboard">Overview</a><a href="/predict-cost">New estimate</a><a href="/estimates" aria-current="page">Estimate history</a>
+      {% endif %}
+    </nav>
     <div class="topbar-right">
       <span class="secure-label"><span></span> Secure workspace</span><span class="topbar-divider"></span>
       <details class="workspace-menu">
