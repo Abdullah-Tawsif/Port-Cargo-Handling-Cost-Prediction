@@ -194,8 +194,7 @@
 .user-page .form-progress-heading span { color: #809095; font-size: 10px; }
 .user-page .form-progress-track { height: 5px; margin-top: 9px; overflow: hidden; border-radius: 5px; background: #eaf0ed; }
 .user-page .form-progress-track i { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #218374, #70cba7); transition: width .2s ease; }
-.user-page .estimate-submit { display: inline-flex; align-items: center; gap: 12px; box-shadow: 0 5px 13px rgba(29,123,112,.14); transition: transform .18s ease, background .18s ease; }
-.user-page .estimate-submit:hover { transform: translateY(-1px); background: #176d64; }
+.user-page .estimate-submit { display: inline-flex; align-items: center; gap: 12px; }
 .user-page .estimate-submit span { font-size: 15px; }
 @media (max-width: 700px) {
   .user-page .estimate-history-row { grid-template-columns: 30px minmax(0, 1fr) auto 14px; gap: 8px; padding: 9px 0; }
@@ -206,9 +205,17 @@
 
 .user-page .welcome-panel,
 .user-page .estimator-intro {
-  border-radius: 16px;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 18px 42px rgba(12,48,38,.16);
+}
+.user-page .welcome-panel {
+  background:
+    linear-gradient(115deg, rgba(12,24,21,.93) 0%, rgba(11,62,56,.85) 52%, rgba(14,122,109,.62) 100%),
+    url('https://images.pexels.com/photos/33587048/pexels-photo-33587048.jpeg?auto=compress&cs=tinysrgb&w=1600') center / cover no-repeat;
+}
+.user-page .estimator-intro {
   background: linear-gradient(120deg, #0c1815 0%, #0e4d48 58%, #0e7a6d 100%);
-  box-shadow: 0 18px 42px rgba(12,48,38,.12);
 }
 .user-page .welcome-copy { padding: clamp(32px, 4vw, 58px); }
 .user-page .employee-summary { gap: 18px; margin-top: 20px; }
@@ -218,26 +225,148 @@
 .user-page .summary-card strong { color: #0f3f37; font-size: 23px; }
 .user-page .summary-foot { color: #61736e; font-size: 14px; }
 .user-page .employee-workspace { margin-top: 36px; }
+.user-page .workspace-primary-nav a { font-size: 15px; }
+.user-page .workspace-primary-nav a:hover { color: #0a5c53; }
+
+/* expandable row details (officer history) */
+.user-page .history-expand-row > td { padding: 0 18px 4px; background: #fbfdfc; }
+.user-page .history-expand-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px 18px;
+  margin: 4px 0 14px;
+  padding: 14px 16px;
+  border-left: 3px solid #2ec4a5;
+  border-radius: 10px;
+  background: linear-gradient(120deg, #f2faf6, #ffffff);
+}
+.user-page .history-expand-grid div { display: grid; gap: 3px; }
+.user-page .history-expand-grid dt { color: #7d8c86; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: capitalize; }
+.user-page .history-expand-grid dd { margin: 0; color: #1d3a34; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.user-page .history-table tbody tr { transition: background-color .2s ease, box-shadow .2s ease; }
+.user-page .history-table tbody tr:hover { background: linear-gradient(90deg, #f2faf6, #fbfefc); box-shadow: inset 3px 0 0 #2ec4a5; }
+.user-page .status-pill--pending-review { border-color: #eddcae; color: #7d5c14; background: linear-gradient(120deg, #fdf6e0, #faeecb); }
+.user-page .status-pill--approved { border-color: #b3ddc9; color: #0f5c40; background: linear-gradient(120deg, #e6f7ee, #d2efe2); }
+.user-page .status-pill--rejected { border-color: #ecbfb5; color: #84392c; background: linear-gradient(120deg, #fdeee9, #fadcd4); }
+.user-page .status-pill--corrections-requested { border-color: #c4cdf0; color: #3c4f95; background: linear-gradient(120deg, #eef1fe, #dfe5fb); }
+
+/* ---------- overview: interactive KPI cards ---------- */
+.user-page .summary-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.user-page .summary-card::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, #0e7a6d, #2ec4a5);
+  content: "";
+  opacity: 0;
+  transition: opacity .25s ease;
+}
+.user-page .summary-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(14,122,109,.35);
+  box-shadow: 0 18px 36px rgba(12,48,38,.12);
+}
+.user-page .summary-card:hover::before { opacity: 1; }
+.user-page .summary-card strong { transition: color .2s ease; }
+.user-page .summary-card:hover strong { color: #0e7a6d; }
+
+/* ---------- history rows: hover + expandable details ---------- */
 .user-page .estimate-history-row {
   min-height: 78px;
   padding: 12px 10px;
-  border-radius: 8px;
-  transition: background-color .2s ease, transform .2s ease;
+  border-radius: 10px;
+  transition: background-color .2s ease, transform .2s ease, box-shadow .2s ease;
 }
-.user-page .estimate-history-row:hover { background: #f2faf6; transform: translateX(3px); }
-.user-page .history-main-text strong, .user-page .history-cost { font-size: 15px; }
+.user-page .history-main-text strong,
+.user-page .history-cost { font-size: 15px; }
 .user-page .history-main-text small { font-size: 14px; }
 .user-page .history-mark { width: 38px; height: 38px; font-size: 16px; }
+.user-page .estimate-history-row:hover { background: linear-gradient(90deg, #f0faf5, #ffffff); transform: translateX(3px); box-shadow: 0 6px 16px rgba(12,48,38,.06); }
+.user-page .estimate-history-row:hover .history-main-text strong { color: #0e7a6d; }
+.user-page .estimate-history-row:hover .queue-arrow { transform: translateX(3px); }
+.user-page .queue-arrow { transition: transform .2s ease; }
+.user-page .status-pill { border-radius: 999px; box-shadow: 0 3px 8px rgba(12,48,38,.07); }
+
+.user-page .history-expand summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: #0e7a6d;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+  transition: background .2s ease, color .2s ease;
+}
+.user-page .history-expand summary::-webkit-details-marker { display: none; }
+.user-page .history-expand summary::before { content: "+"; font-size: 16px; font-weight: 600; transition: transform .2s ease; }
+.user-page .history-expand[open] summary::before { transform: rotate(45deg); }
+.user-page .history-expand summary:hover { color: #0a5c53; background: #eaf6f0; }
+
+/* ---------- estimator form: guided sections ---------- */
+.user-page .estimator-intro h1 { font-size: clamp(2.6rem, 4.2vw, 3.6rem); }
+.user-page .estimator-intro > p:not(.role-badge) { font-size: 16px; }
+.user-page .prediction-form { gap: 22px; }
+.user-page .prediction-section {
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background:
+    linear-gradient(180deg, #ffffff 0%, #fbfdfc 100%);
+  box-shadow: 0 8px 26px rgba(12,48,38,.045);
+  transition: box-shadow .25s ease, border-color .25s ease;
+}
+.user-page .prediction-section:hover { border-color: #c9ded5; box-shadow: 0 14px 34px rgba(12,48,38,.08); }
+.user-page .prediction-section legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 6px;
+  font-size: 21px;
+}
+.user-page .prediction-section legend span {
+  display: grid;
+  min-width: 30px;
+  height: 30px;
+  place-items: center;
+  margin-right: 0;
+  border-radius: 10px;
+  color: #fff;
+  background: linear-gradient(135deg, #0e7a6d, #2ec4a5);
+  box-shadow: 0 5px 12px rgba(14,122,109,.25);
+  font-size: 12px;
+}
+.user-page .field > span { font-size: 15px; font-weight: 700; color: #24423f; }
+.user-page .field input,
+.user-page .field select { border-radius: 9px; transition: border-color .2s ease, box-shadow .2s ease, background .2s ease; }
+.user-page .field input:hover,
+.user-page .field select:hover { border-color: #b7d8cc; }
+.user-page .field input:focus,
+.user-page .field select:focus { border-color: #0e7a6d; box-shadow: 0 0 0 4px rgba(46,196,165,.16); }
+.user-page .estimate-panel { border-radius: 16px; }
+.user-page .form-progress { border: 0; border-radius: 12px; background: linear-gradient(120deg, #eaf6f0, #ffffff); }
+.user-page .form-progress-track i { background: linear-gradient(90deg, #0e7a6d, #2ec4a5); }
+.user-page .estimate-submit { border-radius: 9px; background: linear-gradient(120deg, #0a5c53, #0e7a6d 60%, #159a83); box-shadow: 0 10px 22px rgba(10,92,83,.24); transition: transform .2s ease, box-shadow .2s ease, filter .2s ease; }
+.user-page .estimate-submit:hover { transform: translateY(-2px); background: linear-gradient(120deg, #0a5c53, #0e7a6d 60%, #159a83); filter: brightness(1.06); box-shadow: 0 14px 28px rgba(10,92,83,.32); }
+.user-page .correction-banner { border-radius: 12px; }
+
+@media (max-width: 660px) {
+  .user-page .prediction-section { padding: 18px 14px; }
+  .user-page .prediction-section legend { font-size: 18px; }
+}
 .user-page .estimate-submit { min-height: 50px; padding: 0 20px; }
-.user-page .form-progress { padding: 17px 19px; border-radius: 10px; }
+.user-page .form-progress { padding: 17px 19px; }
 .user-page .form-progress-heading { font-size: 15px; }
 .user-page .form-progress-heading span { font-size: 14px; }
 .user-page .form-progress-track { height: 7px; }
-.user-page .prediction-section { padding: 26px; border-radius: 12px; }
-.user-page .prediction-section legend { font-size: 21px; }
-.user-page .field input, .user-page .field select { min-height: 50px; border-radius: 7px; }
-.user-page .estimate-panel { border-radius: 12px; }
-.user-page .correction-banner { border-radius: 9px; }
+.user-page .field input, .user-page .field select { min-height: 50px; }
 
 @media (max-width: 660px) {
   .user-page .employee-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }

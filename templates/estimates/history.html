@@ -93,6 +93,21 @@
                 </details>
               </td>
             </tr>
+            {% else %}
+            <tr class="history-expand-row">
+              <td colspan="6">
+                <details class="history-expand">
+                  <summary>Status details</summary>
+                  <dl class="history-expand-grid">
+                    <div><dt>Quantity</dt><dd>{{ estimate.cargo_quantity|round(2) }} {{ estimate.quantity_unit }}</dd></div>
+                    <div><dt>Unit cost</dt><dd>BDT {{ "{:.2f}".format(estimate.predicted_cost / estimate.cargo_quantity) }}</dd></div>
+                    <div><dt>Submitted</dt><dd>{{ estimate.created_at.strftime('%b %d, %Y') }}</dd></div>
+                    {% if estimate.review_note %}<div><dt>{% if estimate.status == 'Corrections Requested' %}Correction request{% elif estimate.status == 'Rejected' %}COO review note{% else %}COO note{% endif %}</dt><dd>{{ estimate.review_note }}</dd></div>{% endif %}
+                    {% if estimate.reviewed_at %}<div><dt>Reviewed</dt><dd>{{ estimate.reviewed_at.strftime('%b %d, %Y') }}{% if estimate.reviewer %} · {{ estimate.reviewer.full_name }}{% endif %}</dd></div>{% endif %}
+                  </dl>
+                </details>
+              </td>
+            </tr>
             {% endif %}
             {% endfor %}
           </tbody>

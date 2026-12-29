@@ -20,26 +20,18 @@
 }
 .admin-page .workspace-footer { font-size: 13px; }
 
-/* ---------- primary nav: clean active pill ---------- */
-.admin-page .workspace-primary-nav a {
-  border-radius: 999px;
-  font-size: 15px;
-  transition: color .2s ease, background .2s ease, box-shadow .2s ease;
-}
+/* ---------- primary nav ---------- */
+.admin-page .workspace-primary-nav a { font-size: 15px; }
 .admin-page .workspace-primary-nav a:hover { color: #0a5c53; }
-.admin-page .workspace-primary-nav a[aria-current="page"] {
-  color: #0a5c53;
-  background: linear-gradient(120deg, rgba(217,239,231,.9), rgba(46,196,165,.18));
-  box-shadow: inset 0 0 0 1px rgba(14,122,109,.22);
-}
-.admin-page .workspace-primary-nav a[aria-current="page"]::after { display: none; }
 
 /* ---------- hero banner ---------- */
 .admin-page .admin-hero {
   display: block;
   min-height: 0;
   border-radius: 20px;
-  background: linear-gradient(120deg, #0c1815 0%, #0e4d48 58%, #0e7a6d 100%);
+  background:
+    linear-gradient(115deg, rgba(12,24,21,.93) 0%, rgba(11,62,56,.85) 52%, rgba(14,122,109,.62) 100%),
+    url('https://images.pexels.com/photos/33587048/pexels-photo-33587048.jpeg?auto=compress&cs=tinysrgb&w=1600') center / cover no-repeat;
   box-shadow: 0 18px 42px rgba(12,48,38,.16);
   overflow: hidden;
 }
