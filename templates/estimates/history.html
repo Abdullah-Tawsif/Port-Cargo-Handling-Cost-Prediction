@@ -78,6 +78,22 @@
               <td><span class="status-pill status-pill--{{ estimate.status|lower|replace(' ', '-') }}">{{ estimate.status }}</span></td>
               <td><a class="table-view-link" href="{% if is_admin %}/admin{% endif %}/estimates/{{ estimate.estimate_id }}">Open <span aria-hidden="true">→</span></a></td>
             </tr>
+            {% if is_admin %}
+            <tr class="history-expand-row">
+              <td colspan="7">
+                <details class="history-expand">
+                  <summary>Quick details</summary>
+                  <dl class="history-expand-grid">
+                    <div><dt>Quantity</dt><dd>{{ estimate.cargo_quantity|round(2) }} {{ estimate.quantity_unit }}</dd></div>
+                    <div><dt>Operation</dt><dd>{{ estimate.details.get('operation_type', '—') }}</dd></div>
+                    <div><dt>Unit cost</dt><dd>BDT {{ "{:.2f}".format(estimate.predicted_cost / estimate.cargo_quantity) }}</dd></div>
+                    <div><dt>Submitted</dt><dd>{{ estimate.created_at.strftime('%b %d, %Y') }}</dd></div>
+                    {% if estimate.review_note %}<div><dt>Review note</dt><dd>{{ estimate.review_note }}</dd></div>{% endif %}
+                  </dl>
+                </details>
+              </td>
+            </tr>
+            {% endif %}
             {% endfor %}
           </tbody>
         </table>

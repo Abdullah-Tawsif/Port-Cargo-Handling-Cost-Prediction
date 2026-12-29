@@ -45,11 +45,10 @@
         <h1>{{ estimate.estimate_id }}</h1>
         <p>{{ estimate.cargo_type }} · {{ estimate.details.get('operation_type', 'Cargo operation') }} · Prepared by {{ estimate.submitter.full_name }}</p>
       </div>
-      <span class="status-pill status-pill--{{ estimate.status|lower|replace(' ', '-') }}">{{ estimate.status }}</span>
     </section>
     <div class="detail-layout">
       <section class="detail-card">
-        <div class="detail-card-heading"><div><p class="eyebrow-dark">MODEL OUTPUT</p><h2>Estimated handling cost</h2></div></div>
+        <div class="detail-card-heading"><div><p class="eyebrow-dark">MODEL OUTPUT</p><h2>Estimated handling cost</h2></div><span class="status-pill status-pill--{{ estimate.status|lower|replace(' ', '-') }}">{{ estimate.status }}</span></div>
         <div class="detail-cost"><strong>BDT {{ "{:,.2f}".format(estimate.predicted_cost) }}</strong><span>BDT {{ "{:,.2f}".format(estimate.predicted_cost / estimate.cargo_quantity) }} per {{ estimate.quantity_unit }}</span></div>
         <div class="detail-section-heading"><h3>Cargo &amp; operational details</h3><a href="{% if is_admin %}/admin{% endif %}/estimates/{{ estimate.estimate_id }}/report.pdf" class="report-download">Download PDF <span aria-hidden="true">↓</span></a></div>
         <dl class="detail-data">
@@ -62,6 +61,13 @@
       <aside class="detail-card review-card">
         <p class="eyebrow-dark">{% if is_admin %}COO DECISION{% else %}REVIEW TRACKING{% endif %}</p>
         <h2>{% if is_admin %}Review status{% else %}Review update{% endif %}</h2>
+        {% if is_admin %}
+        <div class="decision-summary">
+          <div><small>ESTIMATE</small><strong>{{ estimate.estimate_id }}</strong></div>
+          <div><small>COST</small><strong>BDT {{ "{:,.2f}".format(estimate.predicted_cost) }}</strong></div>
+          <div><small>OFFICER</small><strong>{{ estimate.submitter.full_name }}</strong></div>
+        </div>
+        {% endif %}
         {% if estimate.review_note %}
         <div class="review-note"><strong>{% if estimate.status == 'Corrections Requested' %}Correction request{% elif estimate.status == 'Rejected' %}COO review note{% else %}COO note{% endif %}</strong><p>{{ estimate.review_note }}</p></div>
         {% endif %}
@@ -79,8 +85,10 @@
           <label for="review-note">Decision note <span>(required for rejection or corrections)</span></label>
           <textarea id="review-note" name="review_note" maxlength="2000" rows="4" placeholder="Add context for the officer..."></textarea>
           <button type="submit" name="status" value="Approved" class="review-action review-action--approve">Approve estimate <span aria-hidden="true">✓</span></button>
-          <button type="submit" name="status" value="Corrections Requested" class="review-action review-action--correction">Request corrections <span aria-hidden="true">↻</span></button>
-          <button type="submit" name="status" value="Rejected" class="review-action review-action--reject">Reject estimate <span aria-hidden="true">×</span></button>
+          <div class="review-secondary">
+            <button type="submit" name="status" value="Corrections Requested" class="review-action review-action--correction">Request corrections <span aria-hidden="true">↻</span></button>
+            <button type="submit" name="status" value="Rejected" class="review-action review-action--reject">Reject estimate <span aria-hidden="true">×</span></button>
+          </div>
         </form>
         {% elif not is_admin and estimate.status == 'Corrections Requested' %}
         <a class="review-action review-action--correction edit-estimate-link" href="/predict-cost?estimate_id={{ estimate.estimate_id }}">Edit and resubmit <span aria-hidden="true">→</span></a>
