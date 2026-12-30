@@ -1,5 +1,3 @@
-"""SQLAlchemy models for the Port Cargo Handling Cost Estimation System."""
-
 import enum
 from datetime import datetime, timezone
 
@@ -9,19 +7,16 @@ from database import Base
 
 
 def utc_now_naive() -> datetime:
-    """Return UTC time as a naive value for the existing database columns."""
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 class UserRole(str, enum.Enum):
-    """Supported user roles for the system."""
 
     COO = "COO"
     OFFICER = "Officer/Executive"
 
 
 class User(Base):
-    """Application user (either a COO or an Operations Officer/Executive)."""
 
     __tablename__ = "users"
 
@@ -36,7 +31,6 @@ class User(Base):
 
 
 class Estimate(Base):
-    """A submitted cost estimate and its COO review state."""
 
     __tablename__ = "estimates"
 

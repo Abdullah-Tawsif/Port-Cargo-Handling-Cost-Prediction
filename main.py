@@ -1,5 +1,3 @@
-"""FastAPI application for the Port Cargo Handling Cost Estimation System."""
-
 import base64
 import hashlib
 import hmac
@@ -1124,7 +1122,7 @@ async def admin_dashboard(request: Request, db: Session = Depends(get_db)):
     )
     return templates.TemplateResponse(
         request,
-        "admin/admin_dashboard.html",
+        "admin/overview.html",
         {
             "user": user,
             "employee_count": employees,
@@ -1164,7 +1162,7 @@ async def user_management(
     )
     return templates.TemplateResponse(
         request,
-        "admin/user_management.html",
+        "admin/team_management.html",
         {
             "user": user,
             "employees": employees,

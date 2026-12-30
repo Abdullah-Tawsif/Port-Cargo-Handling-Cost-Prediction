@@ -1,4 +1,4 @@
-"""Rebuild the processed dataset and prediction artifact for deployment."""
+"Rebuild the processed dataset and prediction artifact for deployment"
 
 import process_dataset
 import train_model

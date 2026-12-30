@@ -1,5 +1,3 @@
-"""Train, compare, and save cargo handling cost prediction pipelines."""
-
 from pathlib import Path
 
 import joblib

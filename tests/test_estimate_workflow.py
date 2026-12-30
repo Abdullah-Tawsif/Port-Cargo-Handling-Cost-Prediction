@@ -138,6 +138,8 @@ class EstimateWorkflowTests(unittest.TestCase):
 
         dashboard_response = self.client.get("/dashboard")
         self.assertIn(estimate_id, dashboard_response.text)
+        history_response = self.client.get("/estimates")
+        self.assertIn(estimate_id, history_response.text)
         pdf_response = self.client.get(f"/estimates/{estimate_id}/report.pdf")
         self.assertEqual(pdf_response.status_code, 200)
         self.assertTrue(pdf_response.content.startswith(b"%PDF-"))
@@ -153,6 +155,10 @@ class EstimateWorkflowTests(unittest.TestCase):
         admin_dashboard_response = self.client.get("/admin")
         self.assertIn("Monthly estimates", admin_dashboard_response.text)
         self.assertIn("CARGO MIX", admin_dashboard_response.text)
+        admin_history_response = self.client.get("/admin/estimates")
+        self.assertIn(estimate_id, admin_history_response.text)
+        user_management_response = self.client.get("/admin/users")
+        self.assertIn("Employee directory", user_management_response.text)
         review_page = self.client.get(f"/admin/estimates/{estimate_id}")
         review_response = self.client.post(
             f"/admin/estimates/{estimate_id}/review",

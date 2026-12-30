@@ -1,5 +1,3 @@
-"""Validate and prepare the raw cargo-cost CSV without fitting any preprocessing."""
-
 import csv
 import math
 from pathlib import Path

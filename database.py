@@ -1,5 +1,3 @@
-"""Database connection setup using SQLAlchemy for PostgreSQL."""
-
 import os
 
 from sqlalchemy import create_engine
