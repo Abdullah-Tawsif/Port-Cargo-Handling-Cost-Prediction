@@ -146,7 +146,7 @@ h1, h2, h3 { margin: 0; font-family: var(--font-display); line-height: 1.12; }
 .workspace-primary-nav a[aria-current="page"] { color: var(--teal-deep); }
 .workspace-primary-nav a[aria-current="page"]::after { opacity: 1; transform: scaleX(1); }
 
-.topbar-right { display: flex; align-items: center; gap: 16px; }
+.topbar-right { display: flex; align-items: center; gap: 16px; margin-left: auto; }
 .topbar-right form { margin: 0; }
 .secure-label {
   display: flex;
