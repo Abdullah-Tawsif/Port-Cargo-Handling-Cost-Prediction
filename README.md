@@ -6,7 +6,7 @@ PortCargo Estimator aims to simplify the cost estimation process by transforming
 
 
 
-<img width="800" height="433" alt="PortCargogif" src="https://github.com/user-attachments/assets/69ae027b-f142-4a1c-b322-f912fa94ec46" />
+<img width="800" height="433" alt="PortCargogif" src="https://github.com/user-attachments/assets/336634d2-cc20-4a74-b8b3-5c79bad8472c" />
 
 
 ## PortCargo Estimator — Application Overview
