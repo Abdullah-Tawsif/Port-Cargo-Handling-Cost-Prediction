@@ -4,6 +4,11 @@ An AI-powered port operations and cost estimation platform designed to predict c
 
 PortCargo Estimator aims to simplify the cost estimation process by transforming cargo and operational parameters into estimated handling costs, while providing a centralized platform for managing submissions, reviewing estimates and generating reports.
 
+
+
+<img width="800" height="433" alt="PortCargogif" src="https://github.com/user-attachments/assets/69ae027b-f142-4a1c-b322-f912fa94ec46" />
+
+
 ## PortCargo Estimator — Application Overview
 
 A preview of the PortCargo Estimator platform.
