@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{ estimate.estimate_id }} — PortCargo</title>
   <link rel="stylesheet" href="{{ url_for('static', path='css/shared/workspace.css') }}" />
-  {% if is_admin %}<link rel="stylesheet" href="{{ url_for('static', path='css/admin/admin.css') }}" />{% else %}<link rel="stylesheet" href="{{ url_for('static', path='css/user/user.css') }}" />{% endif %}
+  <link rel="stylesheet" href="{{ url_for('static', path='css/user/user.css') }}" />
+  {% if is_admin %}<link rel="stylesheet" href="{{ url_for('static', path='css/admin/admin.css') }}" />{% endif %}
 </head>
 <body class="workspace-page {% if is_admin %}admin-page{% else %}user-page{% endif %} estimate-detail-page">
   <header class="workspace-topbar">
@@ -39,7 +40,7 @@
   <main class="workspace-main estimate-detail-main">
     <div class="page-overline"><span class="overline-line"></span>{% if is_admin %}LEADERSHIP / REVIEW ESTIMATE{% else %}OPERATIONS / ESTIMATE DETAIL{% endif %}</div>
     {% if error %}<p class="form-message form-message--error" role="alert">{{ error }}</p>{% endif %}
-    <section class="detail-hero">
+    <section class="detail-hero{% if is_admin %} detail-hero--dark{% endif %}">
       <div>
         <p class="eyebrow-dark">ESTIMATE RECORD · {{ estimate.created_at.strftime('%B %d, %Y') }}</p>
         <h1>{{ estimate.estimate_id }}</h1>

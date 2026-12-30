@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% if is_admin %}Estimate review queue{% else %}Estimate history{% endif %} — PortCargo</title>
   <link rel="stylesheet" href="{{ url_for('static', path='css/shared/workspace.css') }}" />
-  {% if is_admin %}<link rel="stylesheet" href="{{ url_for('static', path='css/admin/admin.css') }}" />{% else %}<link rel="stylesheet" href="{{ url_for('static', path='css/user/user.css') }}" />{% endif %}
+  <link rel="stylesheet" href="{{ url_for('static', path='css/user/user.css') }}" />
+  {% if is_admin %}<link rel="stylesheet" href="{{ url_for('static', path='css/admin/admin.css') }}" />{% endif %}
 </head>
 <body class="workspace-page {% if is_admin %}admin-page{% else %}user-page{% endif %} history-page">
   <header class="workspace-topbar">
@@ -39,7 +40,7 @@
 
   <main class="workspace-main history-main">
     <div class="page-overline"><span class="overline-line"></span>{% if is_admin %}LEADERSHIP / ESTIMATE REVIEW{% else %}OPERATIONS / ESTIMATE HISTORY{% endif %}</div>
-    <section class="history-hero">
+    <section class="history-hero{% if is_admin %} history-hero--dark{% endif %}">
       <div>
         <p class="eyebrow-dark">{% if is_admin %}COO DECISION QUEUE{% else %}YOUR SUBMISSIONS{% endif %}</p>
         <h1>{% if is_admin %}Estimate <span>reviews.</span>{% else %}Every estimate,<br /><span>in one place.</span>{% endif %}</h1>

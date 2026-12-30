@@ -48,14 +48,6 @@
         <p>Your operations workspace is ready. Keep your port handling work organized and close at hand.</p>
         <a class="workspace-button" href="/predict-cost">Create an estimate <span aria-hidden="true">→</span></a>
       </div>
-      <figure class="hero-figure hero-figure--user" data-parallax>
-        <img
-          src="https://images.pexels.com/photos/2231744/pexels-photo-2231744.jpeg?auto=compress&cs=tinysrgb&h=650&w=940"
-          alt="Drone shot of a cargo ship and containers at port"
-          loading="lazy"
-        />
-        <figcaption>Your port · at work</figcaption>
-      </figure>
     </section>
 
     <section class="employee-summary" aria-label="Account details">
@@ -99,20 +91,5 @@
     </section>
   </main>
   <footer class="workspace-footer"><span>PORTCARGO / OPERATIONS</span><span>Secure port team access</span></footer>
-  <script>
-    (function () {
-      var figure = document.querySelector('.hero-figure');
-      if (!figure || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      var isDesktop = function () { return window.matchMedia('(min-width: 901px)').matches; };
-      figure.addEventListener('mousemove', function (event) {
-        if (!isDesktop()) return;
-        var rect = figure.getBoundingClientRect();
-        var x = (event.clientX - rect.left) / rect.width - 0.5;
-        var y = (event.clientY - rect.top) / rect.height - 0.5;
-        figure.style.transform = 'translateY(-50%) rotateX(' + (-y * 6).toFixed(2) + 'deg) rotateY(' + (x * 8).toFixed(2) + 'deg)';
-      });
-      figure.addEventListener('mouseleave', function () { figure.style.transform = 'translateY(-50%)'; });
-    })();
-  </script>
 </body>
 </html>
