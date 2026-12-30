@@ -80,7 +80,7 @@
           <li class="{% if estimate.status != 'Pending Review' %}is-current{% endif %}"><span>3</span><strong>Decision</strong></li>
         </ol>
         {% if is_admin and estimate.status == 'Pending Review' %}
-        <form class="review-form" method="post" action="/admin/estimates/{{ estimate.estimate_id }}/review">
+        <form class="review-form" method="post" action="/admin/estimates/{{ estimate.estimate_id }}/review" data-review-form>
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
           <label for="review-note">Decision note <span>(required for rejection or corrections)</span></label>
           <textarea id="review-note" name="review_note" maxlength="2000" rows="4" placeholder="Add context for the officer..."></textarea>
@@ -90,6 +90,24 @@
             <button type="submit" name="status" value="Rejected" class="review-action review-action--reject">Reject estimate <span aria-hidden="true">×</span></button>
           </div>
         </form>
+        <script>
+          (function () {
+            var form = document.querySelector('[data-review-form]');
+            if (!form) return;
+            form.addEventListener('submit', function (event) {
+              if (form.dataset.submitted === '1') { event.preventDefault(); return; }
+              var decision = event.submitter ? event.submitter.value : '';
+              var note = form.querySelector('#review-note').value.trim();
+              if ((decision === 'Rejected' || decision === 'Corrections Requested') && !note) {
+                event.preventDefault();
+                form.querySelector('#review-note').focus();
+                form.querySelector('#review-note').setAttribute('aria-invalid', 'true');
+                return;
+              }
+              form.dataset.submitted = '1';
+            });
+          })();
+        </script>
         {% elif not is_admin and estimate.status == 'Corrections Requested' %}
         <a class="review-action review-action--correction edit-estimate-link" href="/predict-cost?estimate_id={{ estimate.estimate_id }}">Edit and resubmit <span aria-hidden="true">→</span></a>
         {% elif estimate.status == 'Pending Review' %}

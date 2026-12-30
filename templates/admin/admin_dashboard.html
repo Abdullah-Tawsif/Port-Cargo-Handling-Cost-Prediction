@@ -48,6 +48,14 @@
         <p>A clear view of your people and port operations starts here.</p>
         <a class="workspace-button workspace-button--light" href="/admin/estimates">Review estimates <span aria-hidden="true">→</span></a>
       </div>
+      <figure class="hero-figure hero-figure--admin" data-parallax>
+        <img
+          src="https://images.pexels.com/photos/6572432/pexels-photo-6572432.jpeg?auto=compress&cs=tinysrgb&h=650&w=940"
+          alt="Drone view of cargo containers loaded on a ship with lifting cranes"
+          loading="lazy"
+        />
+        <figcaption>Port operations · live</figcaption>
+      </figure>
     </section>
 
     <section class="admin-stats" aria-label="Leadership metrics">
@@ -74,12 +82,6 @@
         <strong>{{ rejected_count }}</strong>
         <p>Declined estimates</p>
         <span class="stat-accent stat-accent--blue"></span>
-      </article>
-      <article class="admin-stat">
-        <div class="stat-heading"><span>AVERAGE COST</span><span class="stat-icon">৳</span></div>
-        <strong class="stat-amount">BDT {{ "{:,.0f}".format(average_cost) }}</strong>
-        <p>Across submitted estimates</p>
-        <span class="stat-accent stat-accent--gold"></span>
       </article>
       <article class="admin-stat">
         <div class="stat-heading"><span>TEAM ACCOUNTS</span><span class="stat-icon">♙</span></div>
@@ -167,5 +169,20 @@
     </section>
   </main>
   <footer class="workspace-footer"><span>PORTCARGO / LEADERSHIP</span><span>Secure port team access</span></footer>
+  <script>
+    (function () {
+      var figure = document.querySelector('.hero-figure');
+      if (!figure || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var isDesktop = function () { return window.matchMedia('(min-width: 901px)').matches; };
+      figure.addEventListener('mousemove', function (event) {
+        if (!isDesktop()) return;
+        var rect = figure.getBoundingClientRect();
+        var x = (event.clientX - rect.left) / rect.width - 0.5;
+        var y = (event.clientY - rect.top) / rect.height - 0.5;
+        figure.style.transform = 'translateY(-50%) rotateX(' + (-y * 6).toFixed(2) + 'deg) rotateY(' + (x * 8).toFixed(2) + 'deg)';
+      });
+      figure.addEventListener('mouseleave', function () { figure.style.transform = 'translateY(-50%)'; });
+    })();
+  </script>
 </body>
 </html>

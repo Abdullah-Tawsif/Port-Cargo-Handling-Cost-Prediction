@@ -76,7 +76,13 @@
             <label class="field"><span>Employee ID</span><input type="text" name="employee_id" maxlength="60" autocomplete="off" placeholder="EMP-1042" required /></label>
           </div>
           <label class="field"><span>Work email</span><input type="email" name="email" maxlength="120" autocomplete="email" placeholder="alex@port.gov" required /></label>
-          <label class="field"><span>Temporary password</span><input type="password" name="password" minlength="12" maxlength="1024" autocomplete="new-password" placeholder="At least 12 characters" required /><small>Use 12 or more characters. The password is stored securely.</small></label>
+          <label class="field"><span>Temporary password</span>
+            <div class="password-wrap">
+              <input type="password" id="temp-password" name="password" minlength="12" maxlength="1024" autocomplete="new-password" placeholder="At least 12 characters" required />
+              <button type="button" class="password-toggle" data-password-toggle aria-pressed="false" aria-label="Show password">Show</button>
+            </div>
+            <small>Use 12 or more characters. The password is stored securely.</small>
+          </label>
           <div class="form-role-note"><span>ROLE ASSIGNED</span><strong><i></i> Officer / Executive</strong></div>
           <button class="create-submit" type="submit">Create account <span aria-hidden="true">→</span></button>
         </form>
@@ -130,6 +136,16 @@
       });
     });
     document.getElementById('directory-panel').hidden = true;
+
+    const passwordToggle = document.querySelector('[data-password-toggle]');
+    const passwordInput = document.getElementById('temp-password');
+    passwordToggle.addEventListener('click', () => {
+      const show = passwordInput.type === 'password';
+      passwordInput.type = show ? 'text' : 'password';
+      passwordToggle.textContent = show ? 'Hide' : 'Show';
+      passwordToggle.setAttribute('aria-pressed', String(show));
+      passwordToggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    });
 
     const employeeSearch = document.getElementById('employee-search');
     const employeeRows = document.querySelectorAll('.employee-row');

@@ -380,6 +380,70 @@ h1, h2, h3 { margin: 0; font-family: var(--font-display); line-height: 1.12; }
 .status-pill--rejected { border-color: #ecbcb2; color: #84362b; background: linear-gradient(120deg, #fdece7, #f9d9d1); }
 .status-pill--corrections-requested { border-color: #c2cbf0; color: #3b4e95; background: linear-gradient(120deg, #eef1fe, #dee4fb); }
 
+/* ---------- hero photo figures (green panels) ---------- */
+.hero-figure {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  right: clamp(28px, 5vw, 76px);
+  width: clamp(240px, 26vw, 380px);
+  margin: 0;
+  padding: 10px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, rgba(46, 196, 165, .55), rgba(255, 255, 255, .12) 55%, rgba(46, 196, 165, .3));
+  box-shadow: 0 26px 60px rgba(4, 24, 20, .45);
+  transform: translateY(-50%);
+  transition: transform .5s var(--ease), box-shadow .5s ease;
+  will-change: transform;
+}
+.hero-figure img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 11;
+  object-fit: cover;
+  border-radius: 14px;
+  transition: transform .7s var(--ease);
+}
+.hero-figure:hover { box-shadow: 0 34px 70px rgba(4, 24, 20, .55); }
+.hero-figure:hover img { transform: scale(1.05); }
+.hero-figure figcaption {
+  position: absolute;
+  left: 22px;
+  bottom: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  color: #eafff8;
+  background: rgba(7, 23, 19, .68);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.hero-figure figcaption::before {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--aqua);
+  box-shadow: 0 0 0 0 rgba(46, 196, 165, .4);
+  animation: topbar-pulse 2.6s infinite;
+  content: "";
+}
+@media (max-width: 900px) {
+  .hero-figure {
+    position: static;
+    display: block;
+    width: auto;
+    margin: 0 clamp(20px, 5vw, 40px) 30px;
+    transform: none;
+  }
+  .hero-figure img { aspect-ratio: 21 / 9; }
+}
+
 /* ---------- footer ---------- */
 .workspace-footer {
   display: flex;
